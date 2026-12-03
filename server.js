@@ -32,6 +32,7 @@ const auth = (req, res, next) => {
 };
 const send = (res, out) => res.status(out.error ? 400 : 200).json(out);
 
+app.get('/api/health', (req, res) => res.json({ ok: true, ai: !!process.env.GROQ_API_KEY }));
 app.post('/api/register', (req, res) => send(res, users.register(req.body.username, req.body.password, req.body.name)));
 app.post('/api/login', (req, res) => send(res, users.login(req.body.username, req.body.password)));
 app.post('/api/demo', (req, res) => send(res, users.demoLogin()));
@@ -49,17 +50,20 @@ app.post('/api/groq', auth, async (req, res) => {
   }
 });
 
+app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route' }));
+
 if (dev) {
   const { createServer } = await import('vite');
   const vite = await createServer({ root: dir, server: { middlewareMode: true, allowedHosts: true }, appType: 'spa' });
   app.use(vite.middlewares);
 } else {
+  app.use('/assets', express.static(path.join(dir, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(path.join(dir, 'dist')));
   app.use((req, res) => res.sendFile(path.join(dir, 'dist', 'index.html')));
 }
 
 const port = process.env.PORT || 8097;
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`\n  Build 10 running:  http://localhost:${port}\n`);
   if (!process.env.GROQ_API_KEY) console.log('  WARNING: GROQ_API_KEY missing in .env - AI features will fail\n');
 });

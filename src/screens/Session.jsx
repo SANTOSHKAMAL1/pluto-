@@ -7,6 +7,30 @@ import { Close, Heart } from '../components/Icons.jsx';
 import { Branch, Petals, Mountains } from '../components/Ink.jsx';
 import Seal, { initials } from '../components/Seal.jsx';
 
+// burst of confetti for the results screen
+function Confetti({ count = 40 }) {
+  const [bits] = useState(() => Array.from({ length: count }, (_, i) => ({
+    left: Math.random() * 100, delay: Math.random() * 0.6, dur: 1.8 + Math.random() * 1.6,
+    dx: (Math.random() - 0.5) * 220 + 'px', rot: (Math.random() * 900 - 450) + 'deg',
+    bg: ['#b21236', '#e63a1a', '#f28a22', '#fbb817', '#2a9d9f', '#4f9a2c'][i % 6], round: i % 3 === 0,
+  })));
+  return <div className="confetti" aria-hidden>{bits.map((b, i) => (
+    <i key={i} style={{ left: b.left + '%', background: b.bg, borderRadius: b.round ? '50%' : 2, animationDelay: b.delay + 's', animationDuration: b.dur + 's', '--dx': b.dx, '--rot': b.rot }} />
+  ))}</div>;
+}
+
+// number that counts up from 0
+function CountUp({ value, prefix = '', suffix = '' }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now(); let raf;
+    const step = t => { const k = Math.min(1, (t - t0) / 900); setN(Math.round(value * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <span className="pop-num">{prefix}{n}{suffix}</span>;
+}
+
 const XP = { train: 25, quiz: 15, arena: 30, review: 15, mistakes: 20 };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -218,6 +242,7 @@ export default function Session({ state, update, course, config, onExit }) {
   if (phase === 'done') return (
     <div className="screen">
       <Petals count={result.perfect ? 18 : 8} />
+      {result.score >= 60 && <Confetti count={result.perfect ? 70 : 36} />}
       <div className="scroll pad" style={{ position: 'relative', zIndex: 2, paddingTop: 20 }}>
         <Branch width={200} style={{ position: 'absolute', right: -20, top: 0 }} />
         <span className="kanji" style={{ position: 'absolute', left: 16, top: 18, fontSize: 30 }}>{result.perfect ? 'Perfect.' : result.score >= 60 ? 'Good.' : 'Grow.'}</span>
@@ -226,7 +251,7 @@ export default function Session({ state, update, course, config, onExit }) {
         <Duet lines={result.dialog || []} size={140} interval={3200} />
         <div style={{ height: 16 }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
-          {[['XP', '+' + result.xp, 'var(--gold)'], ['Score', result.score + '%', 'var(--green)'], ['Time', `${Math.floor(result.secs / 60)}:${String(result.secs % 60).padStart(2, '0')}`, 'var(--sakura)']].map(([k, v, c]) => (
+          {[['XP', <CountUp value={result.xp} prefix="+" />, 'var(--gold)'], ['Score', <CountUp value={result.score} suffix="%" />, 'var(--green)'], ['Time', `${Math.floor(result.secs / 60)}:${String(result.secs % 60).padStart(2, '0')}`, 'var(--sakura)']].map(([k, v, c]) => (
             <div key={k} className="card" style={{ padding: '12px 8px', borderTop: `3px solid ${c}`, textAlign: 'center' }}>
               <div className="eyebrow" style={{ fontSize: 10 }}>{k}</div>
               <div style={{ font: '800 22px var(--title)', marginTop: 4 }}>{v}</div>

@@ -98,7 +98,6 @@ export default function Landing({ onAuth }) {
   const [loading, setLoading] = useState(true);
   const [pct, setPct] = useState(0);
   const [line, setLine] = useState(0);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
   const [talk, setTalk] = useState({});
   const [scrolled, setScrolled] = useState(false);
   const [live, setLive] = useState(false);   // login card visible + clickable
@@ -136,8 +135,22 @@ export default function Landing({ onAuth }) {
     return () => { el.removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
 
-  const move = e => setMouse({ x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 });
-  const par = (d, rot = 0) => ({ transform: `translate(${mouse.x * d}px, ${mouse.y * d}px) rotate(${rot}deg)` });
+  const move = e => {
+    const el = root.current; if (!el) return;
+    el.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+    el.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+  };
+  const par = (d, rot = 0) => ({ transform: `translate(calc(var(--mx, 0) * ${d}px), calc(var(--my, 0) * ${d}px)) rotate(${rot}deg)`, transition: 'transform .25s ease-out' });
+
+  // reveal sections as they scroll into view
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const items = el.querySelectorAll('.lp-steps li, .lp-mate, .lp-photo, .lp-card, .lp-h, .lp-cta-big, .lp-cta p, .lp-cta-row');
+    items.forEach(n => n.classList.add('reveal'));
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { root: el, threshold: 0.15 });
+    items.forEach(n => io.observe(n));
+    return () => io.disconnect();
+  }, []);
   const poke = i => setTalk(t => ({ ...t, [i]: ((t[i] ?? -1) + 1) % CREW[i].say.length }));
   const toLogin = () => {
     const el = root.current, h = hero.current; if (!el || !h) return;

@@ -1,9 +1,10 @@
 import { Chevron } from '../components/Icons.jsx';
 
 const MODELS = [
-  ['qwen/qwen3.8-27b', 'Qwen 3.8 27B (default)'],
-  ['openai/gpt-oss-120b', 'GPT-OSS 120B (best)'],
+  ['openai/gpt-oss-120b', 'GPT-OSS 120B (default · best)'],
   ['openai/gpt-oss-20b', 'GPT-OSS 20B (fast)'],
+  ['llama-3.3-70b-versatile', 'Llama 3.3 70B'],
+  ['qwen/qwen3-32b', 'Qwen 3 32B'],
 ];
 
 export default function Settings({ user, state, update, course, go, toast, logout }) {

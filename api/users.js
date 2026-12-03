@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 let file, db = { users: {} };
 
 export function initStore(dir) {
-  const d = path.join(dir, 'data');
+  const d = process.env.DATA_DIR || path.join(dir, 'data');   // DATA_DIR: point at a persistent disk in the cloud
   if (!existsSync(d)) mkdirSync(d, { recursive: true });
   file = path.join(d, 'users.json');
   if (existsSync(file)) {

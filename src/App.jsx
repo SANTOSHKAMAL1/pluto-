@@ -45,6 +45,7 @@ export default function App() {
 
   return (
     <div className="stage">
+      <div className="orbit" aria-hidden />
       <div className="phone">
         {booting ? <div className="screen"><div className="loader"><span className="kanji">Pluto</span></div></div>
           : user ? <Main key={user.username} user={user} logout={logout} />

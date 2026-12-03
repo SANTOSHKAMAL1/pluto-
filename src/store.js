@@ -8,7 +8,7 @@ export const DEFAULT = {
   current: '',           // key of the active course
   courses: {},           // { key: { subject, goal, isLanguage, tts, skills:[{name,desc,kanji,mastery,sessions}], placed, history:[] } }
   chats: {},             // { key: [{ who, text }] }
-  model: 'qwen/qwen3.8-27b',
+  model: 'openai/gpt-oss-120b',
   foxMode: 'savage',     // 'savage' (villain, swears) | 'playful'
   sound: true,
   streak: 1, gems: 500, hearts: 5, xp: 0,
@@ -21,6 +21,7 @@ export const courseKey = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 export function hydrate(saved) {
   const s = { ...DEFAULT, ...(saved || {}) };
+  if (s.model === 'qwen/qwen3.8-27b') s.model = DEFAULT.model;   // old default that Groq does not serve
   if (s.day !== today()) {
     const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     s.streak = s.lastActive === y || s.lastActive === today() ? s.streak : (s.lastActive ? 0 : s.streak);

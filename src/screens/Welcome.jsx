@@ -1,7 +1,8 @@
 // Build 12: first-run journey. Name -> meet the cast (slider) -> pick a good teacher and an evil rival
 // -> what to learn -> level -> daily goal -> AI builds a 7-day plan. Characters greet you out loud.
 import { useEffect, useRef, useState } from 'react';
-import { CHARACTERS, GOOD, EVIL, isUnlocked, speakAs, hush, setCast } from '../characters.js';
+import { CHARACTERS, GOOD, EVIL, isUnlocked, speakAs, hush, setCast, speakingNow, onSpeaking } from '../characters.js';
+import { SoundWaves } from '../components/Persona.jsx';
 import { planWeek } from '../ai.js';
 import { courseKey } from '../store.js';
 
@@ -35,6 +36,8 @@ export default function Welcome({ user, state, update, go }) {
   const [err, setErr] = useState('');
   const [plan, setPlan] = useState(null);
   const touch = useRef(null);
+  const [talker, setTalker] = useState(speakingNow());
+  useEffect(() => onSpeaking(setTalker), []);
   const first = (name.trim().split(/\s+/)[0] || 'friend');
   const learn = (other.trim() || subject).trim();
   const id = STEPS[step];
@@ -86,10 +89,10 @@ export default function Welcome({ user, state, update, go }) {
         const open = isUnlocked(c, state);
         return (
           <button key={c.id} type="button" disabled={!open}
-            className={'pick ' + side + (value === c.id ? ' on' : '') + (open ? '' : ' locked')}
+            className={'pick ' + side + (value === c.id ? ' on' : '') + (open ? '' : ' locked') + (talker === c.id ? ' talking' : '')}
             style={{ '--c': c.color }}
             onClick={() => { set(c.id); sayHi(c); }}>
-            <img src={c.img} alt="" />
+            <span className="talk-wrap">{talker === c.id && <SoundWaves color={c.color} />}<img src={c.img} alt="" /></span>
             <b>{c.name}</b>
             <small>{open ? c.tag : `🔒 Unlocks after day ${c.unlockDay}`}</small>
             {value === c.id && <span className="pick-check">✓</span>}
@@ -127,9 +130,9 @@ export default function Welcome({ user, state, update, go }) {
             onTouchEnd={e => { const d = e.changedTouches[0].clientX - (touch.current ?? 0); if (Math.abs(d) > 40) swipe(d < 0 ? 1 : -1); }}>
             <button className="sl-arrow l" onClick={() => swipe(-1)} aria-label="Previous">‹</button>
             {(() => { const c = ALL[slide]; const open = isUnlocked(c, state); return (
-              <div className={'sl-card ' + c.side} key={c.id} style={{ '--c': c.color }}>
+              <div className={'sl-card ' + c.side + (talker === c.id ? ' talking' : '')} key={c.id} style={{ '--c': c.color }}>
                 <span className={'sl-side ' + c.side}>{c.side === 'good' ? '✦ Hero' : '☠ Villain'}</span>
-                <img src={c.img} alt={c.name} className={open ? '' : 'dim'} />
+                <span className="talk-wrap">{talker === c.id && <SoundWaves color={c.color} />}<img src={c.img} alt={c.name} className={open ? '' : 'dim'} /></span>
                 <h2>{c.name}</h2>
                 <div className="sl-tag">{c.tag}</div>
                 <p>{c.vibe}</p>
@@ -194,9 +197,9 @@ export default function Welcome({ user, state, update, go }) {
 
         {id === 'plan' && (<>
           <div className="w-duo">
-            <img src={CHARACTERS[good]?.img} alt="" className="w-float a" />
+            <img src={CHARACTERS[good]?.img} alt="" className={'w-float a' + (talker === good ? ' talking-img' : '')} />
             <span className="vs">VS</span>
-            <img src={CHARACTERS[evil]?.img} alt="" className="w-float b" />
+            <img src={CHARACTERS[evil]?.img} alt="" className={'w-float b' + (talker === evil ? ' talking-img' : '')} />
           </div>
           {busy && (<>
             <h1 className="w-title">Building your week…</h1>

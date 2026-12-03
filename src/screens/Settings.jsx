@@ -1,5 +1,6 @@
 import { Chevron } from '../components/Icons.jsx';
 import { GOOD, EVIL, isUnlocked, speakAs } from '../characters.js';
+import InstallApp from '../components/InstallApp.jsx';
 
 const MODELS = [
   ['openai/gpt-oss-120b', 'GPT-OSS 120B (default · best)'],
@@ -24,6 +25,8 @@ export default function Settings({ user, state, update, course, go, toast, logou
         <button className="link" onClick={() => go('profile')}>Done</button>
       </div>
       <div className="scroll pad">
+        <h2 className="eyebrow" style={{ margin: '22px 0 10px', color: 'var(--ink)' }}>App</h2>
+        <InstallApp toast={toast} />
         <h2 className="eyebrow" style={{ margin: '22px 0 0', color: 'var(--ink)' }}>Learning</h2>
         <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => go('courses')}>
           <span style={{ flex: 1 }}>Subject: <b>{course?.subject || '—'}</b><span className="small muted" style={{ display: 'block' }}>Switch or add a subject (new subjects start with the 5-question test)</span></span>
@@ -87,7 +90,7 @@ export default function Settings({ user, state, update, course, go, toast, logou
           <button className="btn red" onClick={logout}>Log out</button>
         </div>
         <div className="eyebrow" style={{ display: 'flex', gap: 16, justifyContent: 'center', padding: '10px 0 30px' }}>
-          <span>Terms</span><span>Privacy</span><span>Build 12</span>
+          <span>Terms</span><span>Privacy</span><span>Build 13</span>
         </div>
       </div>
     </>

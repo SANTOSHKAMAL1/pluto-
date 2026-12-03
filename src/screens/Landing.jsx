@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { googleLogin, emailLogin, emailSignup } from '../supabase.js';
+import InstallApp from '../components/InstallApp.jsx';
 import '../landing.css';
 
 const LOAD_LINES = ['Fuelling the rocket. Patience, friend.', 'Waking up Goat…', 'Fox is sharpening his claws…', 'Almost in orbit…'];
@@ -195,6 +196,7 @@ export default function Landing({ onAuth }) {
           <img src="/pluto.jpg" alt="" /><span>PLUTO</span>
         </a>
         <span className="lp-live"><i />LESSONS LIVE 24/7</span>
+        <InstallApp compact />
         <button className="lp-login-pill" onClick={toLogin}>Log in <span>↗</span></button>
       </header>
 

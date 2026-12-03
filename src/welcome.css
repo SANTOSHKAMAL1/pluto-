@@ -174,3 +174,62 @@
 .j-path{padding-right:120px}
 .j-label{max-width:120px;white-space:normal}
 .j-node .j-label{color:#fff}
+
+/* ---------- Build 13: talking animation (driven by live voice loudness --amp) ---------- */
+:root{--amp:0}
+.mascot.talking img,.talk-wrap img,.talking-img{transform-origin:50% 100%}
+.mascot.talking img,.talking .talk-wrap img,.talking-img{
+  animation:none!important;
+  transform:translateY(calc(var(--amp) * -12px)) scale(calc(1 + var(--amp) * .05),calc(1 + var(--amp) * .09)) rotate(calc((var(--amp) - .3) * 5deg));
+  filter:drop-shadow(0 calc(6px + var(--amp) * 10px) 10px rgba(0,0,0,.2)) brightness(calc(1 + var(--amp) * .08))!important;
+  transition:transform .06s linear}
+.duet .mascot.on.talking{transform:scale(1.1) translateY(-4px)}
+.mascot.talking .ground{transform:scaleX(calc(1 - var(--amp) * .25));opacity:calc(1 - var(--amp) * .4)}
+
+/* sound rings */
+.talk-wrap{position:relative;display:inline-block}
+.waves{position:absolute;left:50%;top:42%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.waves i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--wc,#d62828);opacity:0;animation:wave 1.4s ease-out infinite}
+.waves i:nth-child(2){animation-delay:.45s}.waves i:nth-child(3){animation-delay:.9s}
+@keyframes wave{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+
+/* speech bubble glows + live equalizer next to the name while talking */
+.stage-m.talking .bubble-m{box-shadow:0 0 0 calc(var(--amp) * 5px) color-mix(in srgb,currentColor 12%,transparent),4px 4px 0 rgba(32,32,32,.08)}
+.stage-m.talking .bubble-m .who::after,.duet .bubble-m .who::after{content:"";display:inline-block;width:16px;height:10px;margin-left:6px;vertical-align:-1px;
+  background:linear-gradient(currentColor,currentColor) 0 100%/3px calc(25% + var(--amp) * 75%) no-repeat,
+             linear-gradient(currentColor,currentColor) 6px 100%/3px calc(40% + var(--amp) * 60%) no-repeat,
+             linear-gradient(currentColor,currentColor) 12px 100%/3px calc(15% + var(--amp) * 85%) no-repeat;opacity:0}
+.stage-m.talking .bubble-m .who::after{opacity:1}
+.duet:has(.mascot.talking) .bubble-m .who::after{opacity:1}
+
+/* round chat avatars bob + ring */
+.av.talking{animation:none;box-shadow:0 0 0 calc(2px + var(--amp) * 5px) color-mix(in srgb,currentColor 25%,transparent);transform:scale(calc(1 + var(--amp) * .12));transition:transform .06s linear}
+
+/* slider + picker cards */
+.sl-card.talking{box-shadow:0 8px 0 var(--c),0 0 0 calc(var(--amp) * 8px) color-mix(in srgb,var(--c) 30%,transparent)}
+.pick.talking{box-shadow:0 5px 0 var(--c),0 0 0 calc(4px + var(--amp) * 6px) color-mix(in srgb,var(--c) 35%,transparent)}
+.pick .talk-wrap img{height:120px}
+.sl-card .talk-wrap img{height:200px}
+
+/* install card */
+.install-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--ink);background:linear-gradient(135deg,#fff5e0,#ffe1ea);box-shadow:0 4px 0 var(--ink);transition:transform .15s}
+.install-card:hover{transform:translateY(-2px)}
+.install-card img{width:52px;height:52px;border-radius:12px;flex:none}
+.install-card b{display:block;font:700 15px/1.2 var(--title)}
+.install-card small{display:block;font-size:12px;line-height:1.35;opacity:.7;margin-top:3px}
+.install-card div{flex:1}
+.install-go{background:var(--red);color:#fff;font:600 13px var(--title);letter-spacing:.06em;padding:8px 12px;border-radius:20px;animation:pulse 2.2s ease-in-out infinite}
+.install-card.done{background:var(--green-pale);box-shadow:none;border-color:var(--green)}
+.install-steps{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15px}
+.install-steps .ico{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid var(--rule-strong);border-radius:6px;font-size:13px;margin-left:2px}
+.lp-install{font:700 12px var(--title,Kanit);letter-spacing:.04em;padding:8px 14px;border-radius:30px;background:#fbb817;color:#2b0a12;border:2px solid #2b0a12;cursor:pointer;white-space:nowrap}
+.install-scrim{position:fixed;z-index:1000}
+.lp .install-scrim .sheet{max-width:480px;margin:0 auto;border-radius:20px 20px 0 0}
+
+@media (prefers-reduced-motion:reduce){.waves{display:none}.mascot.talking img,.talking .talk-wrap img,.talking-img{transform:none}}
+.lp-head .lp-install{background:#fbb817;color:#2b0a12;border:2px solid #2b0a12;border-radius:30px;padding:8px 14px;font:700 12px var(--title,Kanit)}
+.lp-head .lp-login-pill{white-space:nowrap}
+@media (max-width:520px){.lp-head .lp-install{padding:7px 10px;font-size:11px}}
+/* stronger talk motion */
+.mascot.talking img,.talking .talk-wrap img,.talking-img{
+  transform:translateY(calc(var(--amp) * -16px)) scale(calc(1 + var(--amp) * .07),calc(1 + var(--amp) * .12)) rotate(calc((var(--amp) - .3) * 7deg))}

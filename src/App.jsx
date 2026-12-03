@@ -77,7 +77,13 @@ function Main({ user, logout }) {
   setCast(state.teacher || 'goat', state.rival || 'fox');
   setVoiceOn(state.voice !== false);
   const course = state.courses[state.current];
-  const [screen, setScreen] = useState(!state.profile?.done ? 'welcome' : course?.placed ? 'home' : 'courses');
+  // home-screen shortcuts open /?go=chat or /?go=home
+  const [screen, setScreen] = useState(() => {
+    if (!state.profile?.done) return 'welcome';
+    if (!course?.placed) return 'courses';
+    const want = new URLSearchParams(location.search).get('go');
+    return ['home', 'chat'].includes(want) ? want : 'home';
+  });
   const [session, setSession] = useState(null);   // { mode, skills:[idx] }
   const [toastMsg, setToastMsg] = useState('');
 

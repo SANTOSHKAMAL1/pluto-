@@ -85,6 +85,8 @@ if (dev) {
   app.use(vite.middlewares);
 } else {
   app.use('/assets', express.static(path.join(dir, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
+  // the service worker and manifest must never be stale, or app updates get stuck
+  app.get(['/sw.js', '/manifest.webmanifest'], (req, res, next) => { res.set('Cache-Control', 'no-cache'); next(); });
   app.use(express.static(path.join(dir, 'dist')));
   app.use((req, res) => res.sendFile(path.join(dir, 'dist', 'index.html')));
 }

@@ -1,3 +1,5 @@
+import { useEffect as _ue, useState as _us } from 'react';
+import { getToken } from './api.js';
 // Build 12: the cast. The learner picks ONE good teacher and ONE evil rival.
 // Internally the teacher always plays the 'goat' role and the rival the 'fox' role,
 // so every screen and prompt keeps working; only names, looks, voices and personalities change.
@@ -84,7 +86,6 @@ export const teacher = () => roleChar('goat');
 export const rival = () => roleChar('fox');
 
 // ---- voices: natural Groq Orpheus voices from our server, browser voice as fallback ----
-import { getToken } from './api.js';
 let voiceOn = true;
 export const setVoiceOn = v => { voiceOn = v !== false; };
 const FEMALE = /female|woman|samantha|victoria|karen|moira|tessa|zira|susan|serena|fiona|google uk english female|google us english/i;
@@ -104,6 +105,8 @@ function browserSay(c, text) {
     const v = pickVoice(c?.voice?.prefer);
     if (v) u.voice = v;
     u.pitch = c?.voice?.pitch ?? 1; u.rate = c?.voice?.rate ?? 1; u.lang = v?.lang || 'en-US';
+    u.onstart = () => { setSpeaking(c.id); fakeMeter(); };
+    u.onend = u.onerror = () => setSpeaking(null);
     speechSynthesis.speak(u);
   } catch {}
 }
@@ -121,6 +124,58 @@ export function chunks(text, max = 190) {
 }
 
 const tidy = t => String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>]/g, '').replace(/https?:\S+/g, '').replace(/\s+/g, ' ').trim();
+// ---- who is talking right now (drives the talking animation) ----
+let speakingId = null;
+const talkSubs = new Set();
+export const speakingNow = () => speakingId;
+export const onSpeaking = f => { talkSubs.add(f); return () => talkSubs.delete(f); };
+function setSpeaking(id) {
+  if (speakingId === id) return;
+  speakingId = id; talkSubs.forEach(f => f(id));
+  if (!id) document.documentElement.style.setProperty('--amp', '0');
+}
+// loudness of the playing clip -> CSS var --amp (0..1), so mouths/bodies move with the voice
+let actx = null, analyser = null, loop = 0;
+// unlock audio on the first tap (iOS/Chrome only allow it after a user gesture)
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch {}
+  };
+  addEventListener('pointerdown', unlock, { passive: true });
+  addEventListener('keydown', unlock);
+}
+function meter(el) {
+  // never route audio through a locked context: it would play silently
+  if (!actx || actx.state !== 'running') return fakeMeter();
+  try {
+    if (!analyser) { analyser = actx.createAnalyser(); analyser.fftSize = 512; analyser.connect(actx.destination); }
+    actx.createMediaElementSource(el).connect(analyser);
+  } catch { return fakeMeter(); }
+  const buf = new Uint8Array(analyser.fftSize);
+  cancelAnimationFrame(loop);
+  let smooth = 0;
+  const tick = () => {
+    analyser.getByteTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+    const level = Math.min(1, Math.sqrt(sum / buf.length) * 5);
+    smooth = smooth * 0.55 + level * 0.45;
+    document.documentElement.style.setProperty('--amp', smooth.toFixed(3));
+    if (speakingId) loop = requestAnimationFrame(tick);
+  };
+  loop = requestAnimationFrame(tick);
+}
+// browser voice gives no audio data: wobble the mouth on a rhythm instead
+function fakeMeter() {
+  cancelAnimationFrame(loop);
+  const t0 = performance.now();
+  const tick = t => {
+    const a = (Math.sin((t - t0) / 70) * 0.5 + 0.5) * (Math.sin((t - t0) / 230) * 0.4 + 0.6);
+    document.documentElement.style.setProperty('--amp', a.toFixed(3));
+    if (speakingId) loop = requestAnimationFrame(tick);
+  };
+  loop = requestAnimationFrame(tick);
+}
+
 let serverVoice = true;          // turns off for this visit if the server can't make voices
 let run = 0;                      // bumping this cancels whatever is playing
 let audio = null;
@@ -154,14 +209,29 @@ export async function speakAs(id, text, { force = false } = {}) {
       const url = await next;
       if (me !== run) return;
       if (i + 1 < parts.length) next = fetchClip(c, parts[i + 1], i + 1);   // fetch the next piece while this one plays
-      await new Promise(res => { audio = new Audio(url); audio.onended = res; audio.onerror = res; audio.play().catch(res); });
+      await new Promise(res => {
+        audio = new Audio(url); audio.onended = res; audio.onerror = res;
+        audio.onplaying = () => { setSpeaking(c.id); meter(audio); };
+        audio.play().catch(res);
+      });
       if (me !== run) return;
     }
+    setSpeaking(null);
   } catch (e) {
     if (me !== run) return;
+    setSpeaking(null);
     if (/terms|401|403|500|missing/i.test(e.message)) serverVoice = false;
     console.warn('Natural voice unavailable, using browser voice:', e.message);
     browserSay(c, clean);
   }
 }
-export const hush = () => { run++; try { audio?.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} };
+export const hush = () => { run++; setSpeaking(null); try { audio?.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} };
+
+// React hook: is this character (id or role 'goat'/'fox') talking right now?
+export function useTalking(who) {
+  const [now, setNow] = _us(speakingId);
+  _ue(() => onSpeaking(setNow), []);
+  if (!now || !who) return false;
+  const c = CHARACTERS[who] || roleChar(who);
+  return c?.id === now;
+}

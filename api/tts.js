@@ -18,7 +18,7 @@ export async function tts({ text, voice, style }, env) {
   const input = (dirn + clean).slice(0, 200);
   if (!clean) return { status: 400, error: 'empty text' };
   const file = path.join(dir, createHash('sha1').update(v + '|' + input).digest('hex') + '.wav');
-  if (existsSync(file)) return { status: 200, audio: readFileSync(file) };
+  if (existsSync(file)) return { status: 200, audio: fixWav(readFileSync(file)) };
   const r = await fetch(URL, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -30,7 +30,21 @@ export async function tts({ text, voice, style }, env) {
     try { msg = JSON.parse(msg).error?.message || msg; } catch {}
     return { status: r.status, error: msg.slice(0, 300) };
   }
-  const audio = Buffer.from(await r.arrayBuffer());
+  const audio = fixWav(Buffer.from(await r.arrayBuffer()));
   try { writeFileSync(file, audio); } catch {}
   return { status: 200, audio };
+}
+
+// Groq streams WAV with placeholder sizes (0xFFFFFFFF); write the real sizes so every browser knows the length
+function fixWav(buf) {
+  if (buf.length < 44 || buf.toString('ascii', 0, 4) !== 'RIFF') return buf;
+  buf.writeUInt32LE(buf.length - 8, 4);
+  let i = 12;
+  while (i + 8 <= buf.length) {
+    const id = buf.toString('ascii', i, i + 4);
+    if (id === 'data') { buf.writeUInt32LE(buf.length - i - 8, i + 4); break; }
+    const size = buf.readUInt32LE(i + 4);
+    i += 8 + size + (size % 2);
+  }
+  return buf;
 }

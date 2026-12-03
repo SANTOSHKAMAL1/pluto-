@@ -1,0 +1,19 @@
+{
+  "current": "python-programming",
+  "courses": {
+    "python-programming": {
+      "subject": "Python Programming", "goal": "get a backend job", "isLanguage": false, "tts": "",
+      "skills": [
+        { "name": "Variables & Types", "desc": "Declare and use basic data types correctly", "mastery": 62, "sessions": 2 },
+        { "name": "Control Flow", "desc": "Direct program execution with conditionals and loops", "mastery": 34, "sessions": 1 },
+        { "name": "Data Structures", "desc": "Manipulate lists, dicts, sets and tuples efficiently", "mastery": 18, "sessions": 0 },
+        { "name": "Functions & Scope", "desc": "Write reusable functions and understand variable scope", "mastery": 47, "sessions": 1 },
+        { "name": "Modules & I/O", "desc": "Import modules, handle files, use external libraries", "mastery": 88, "sessions": 3 }
+      ],
+      "placed": true, "history": []
+    }
+  },
+  "profile": { "name": "Demo Learner", "role": "Final-year student", "learn": "Python programming", "goal": "get a backend job", "time": "20 minutes a day", "style": "short examples, then quizzes", "level": "beginner", "interests": "cricket, music, startups", "done": true },
+  "chats": {}, "model": "openai/gpt-oss-120b", "sound": true,
+  "streak": 6, "gems": 820, "hearts": 5, "xp": 410, "mistakes": [], "following": []
+}

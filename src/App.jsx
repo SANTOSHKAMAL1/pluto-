@@ -1,0 +1,108 @@
+import { useEffect, useState, useCallback } from 'react';
+import { api, getToken, setToken } from './api.js';
+import { useUserState } from './store.js';
+import { setFoxMode } from './ai.js';
+import Nav from './components/Nav.jsx';
+import Login from './screens/Login.jsx';
+import Landing from './screens/Landing.jsx';
+import Onboard from './screens/Onboard.jsx';
+import Placement from './screens/Placement.jsx';
+import Home from './screens/Home.jsx';
+import Session from './screens/Session.jsx';
+import Arena from './screens/Arena.jsx';
+import Chat from './screens/Chat.jsx';
+import Interview from './screens/Interview.jsx';
+import Leaderboard from './screens/Leaderboard.jsx';
+import Profile from './screens/Profile.jsx';
+import Settings from './screens/Settings.jsx';
+import Quests from './screens/Quests.jsx';
+import Feed from './screens/Feed.jsx';
+
+export default function App() {
+  const [user, setUser] = useState(null);       // { username, name, state }
+  const [booting, setBooting] = useState(!!getToken());
+
+  // fit the 430x932 phone into the window
+  useEffect(() => {
+    const fit = () => {
+      let k = Math.min(innerHeight / 932, innerWidth / 430);
+      if (innerWidth > 500) k = Math.min(k * 0.96, 1);
+      document.documentElement.style.setProperty('--k', k);
+    };
+    fit(); addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, []);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    api('me').then(setUser).catch(() => setToken('')).finally(() => setBooting(false));
+  }, []);
+
+  const logout = () => { api('logout', { method: 'POST' }).catch(() => {}); setToken(''); setUser(null); };
+
+  // Build 10: logged-out visitors get the full-screen landing page with the desktop login built in
+  if (!user && !booting) return <Landing onAuth={(token, u) => { setToken(token); setUser(u); }} />;
+
+  return (
+    <div className="stage">
+      <div className="phone">
+        {booting ? <div className="screen"><div className="loader"><span className="kanji">Pluto</span></div></div>
+          : user ? <Main key={user.username} user={user} logout={logout} />
+          : <Login onAuth={(token, u) => { setToken(token); setUser(u); }} />}
+      </div>
+      <div className="credit">Build 10 · © 2026 Santosh Kamal</div>
+    </div>
+  );
+}
+
+const TABBED = ['home', 'chat', 'arena', 'leaderboard', 'profile', 'quests', 'badges', 'feed'];
+
+function Main({ user, logout }) {
+  const [state, update] = useUserState(user.state, logout);
+  setFoxMode(state.foxMode);
+  const course = state.courses[state.current];
+  const [screen, setScreen] = useState(!state.profile?.done ? 'interview' : course?.placed ? 'home' : 'courses');
+  const [session, setSession] = useState(null);   // { mode, skills:[idx] }
+  const [toastMsg, setToastMsg] = useState('');
+
+  const go = useCallback(id => setScreen(id), []);
+  const toast = useCallback(msg => {
+    setToastMsg(msg);
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => setToastMsg(''), 1900);
+  }, []);
+
+  // train the weakest skill of the current course
+  const trainWeakest = () => {
+    if (!course?.placed) return go('courses');
+    const i = course.skills.reduce((b, s, k) => (s.mastery < course.skills[b].mastery ? k : b), 0);
+    setSession({ mode: 'train', skills: [i] });
+  };
+
+  const props = { user, state, update, course, go, toast, setSession, trainWeakest, logout };
+
+  if (session && course) return (
+    <>
+      <Session {...props} config={session} onExit={() => { setSession(null); setScreen('home'); }} />
+      {toastMsg && <div className="toast">{toastMsg}</div>}
+    </>
+  );
+
+  return (
+    <div className="screen">
+      {screen === 'courses' && <Onboard {...props} />}
+      {screen === 'placement' && <Placement {...props} />}
+      {screen === 'home' && <Home {...props} />}
+      {screen === 'arena' && <Arena {...props} />}
+      {screen === 'chat' && <Chat {...props} />}
+      {screen === 'interview' && <Interview {...props} />}
+      {screen === 'leaderboard' && <Leaderboard {...props} />}
+      {screen === 'profile' && <Profile {...props} />}
+      {screen === 'settings' && <Settings {...props} />}
+      {(screen === 'quests' || screen === 'badges') && <Quests {...props} tab={screen} />}
+      {screen === 'feed' && <Feed {...props} />}
+      {TABBED.includes(screen) && (course?.placed || screen === 'chat' || screen === 'profile') && <Nav screen={screen} go={go} />}
+      {toastMsg && <div className="toast">{toastMsg}</div>}
+    </div>
+  );
+}

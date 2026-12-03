@@ -1,4 +1,5 @@
 import { Chevron } from '../components/Icons.jsx';
+import { GOOD, EVIL, isUnlocked, speakAs } from '../characters.js';
 
 const MODELS = [
   ['openai/gpt-oss-120b', 'GPT-OSS 120B (default · best)'],
@@ -35,10 +36,34 @@ export default function Settings({ user, state, update, course, go, toast, logou
             <button className={!state.sound ? 'on' : ''} onClick={() => update({ sound: false })}>OFF</button>
           </div>
         </div>
+        <div className="field" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <span style={{ flex: 1 }}>Character voices</span>
+          <div className="seg" style={{ width: 120 }}>
+            <button className={state.voice !== false ? 'on' : ''} onClick={() => update({ voice: true })}>ON</button>
+            <button className={state.voice === false ? 'on' : ''} onClick={() => update({ voice: false })}>OFF</button>
+          </div>
+        </div>
+        {[['Your hero (teacher)', GOOD, 'teacher', 'goat'], ['Your villain (rival)', EVIL, 'rival', 'fox']].map(([label, list, key, def]) => (
+          <div className="field" key={key}>
+            <span className="small muted">{label}</span>
+            <div className="cast-row">
+              {list.map(c => {
+                const open = isUnlocked(c, state);
+                const on = (state[key] || def) === c.id;
+                return (
+                  <button key={c.id} disabled={!open} className={'cast-pick' + (on ? ' on' : '')} style={{ '--c': c.color }}
+                    onClick={() => { update({ [key]: c.id }); speakAs(c.id, c.hello(state.profile?.name || user.name), { force: true }); }}>
+                    <img src={c.img} alt="" /><span>{open ? c.short : '🔒 Day ' + c.unlockDay}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
         <div className="field">
-          <span className="small muted">Fox attitude</span>
+          <span className="small muted">Villain attitude</span>
           <div className="seg">
-            <button className={state.foxMode !== 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'savage' })}>SAVAGE · SWEARS</button>
+            <button className={state.foxMode !== 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'savage' })}>SAVAGE</button>
             <button className={state.foxMode === 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'playful' })}>PLAYFUL</button>
           </div>
         </div>
@@ -62,7 +87,7 @@ export default function Settings({ user, state, update, course, go, toast, logou
           <button className="btn red" onClick={logout}>Log out</button>
         </div>
         <div className="eyebrow" style={{ display: 'flex', gap: 16, justifyContent: 'center', padding: '10px 0 30px' }}>
-          <span>Terms</span><span>Privacy</span><span>Build 10</span>
+          <span>Terms</span><span>Privacy</span><span>Build 12</span>
         </div>
       </div>
     </>

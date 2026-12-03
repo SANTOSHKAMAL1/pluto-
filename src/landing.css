@@ -128,7 +128,8 @@
 /* crew */
 .lp-crew{padding:100px 22px;background:var(--cream)}
 .lp-psst{text-align:center;font:italic 600 18px var(--accent,'Playfair Display',serif);color:var(--red2);margin:0 0 50px}
-.lp-crew-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.lp-crew-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+@media (max-width:1100px){.lp-crew-grid{grid-template-columns:repeat(3,1fr)}}
 .lp-mate{position:relative;background:var(--tint)!important;border-radius:24px;padding:26px 18px 22px!important;text-align:left;transform:rotate(var(--tilt));transition:transform .3s cubic-bezier(.2,1.5,.4,1);color:var(--ink)!important}
 .lp-mate:hover{transform:rotate(0) translateY(-10px)}
 .lp-mate:active img{transform:scale(.92) rotate(-6deg)}

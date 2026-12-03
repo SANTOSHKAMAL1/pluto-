@@ -1,4 +1,5 @@
 import { BADGES } from '../data.js';
+import { teacher, rival } from '../characters.js';
 import { Back, Bolt } from '../components/Icons.jsx';
 import Seal from '../components/Seal.jsx';
 
@@ -25,9 +26,9 @@ export default function Quests({ state, go, tab }) {
       {tab === 'quests' ? (
         <div className="scroll pad">
           <div className="card" style={{ marginTop: 20, background: 'var(--ink)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
-            <span className="kanji" style={{ position: 'absolute', right: 16, top: 16, fontSize: 40 }}>Fox.</span>
+            <span className="kanji" style={{ position: 'absolute', right: 16, top: 16, fontSize: 40 }}>{rival().short}.</span>
             <span className="tag" style={{ color: 'var(--sakura)' }}>Monthly challenge</span>
-            <div className="h2" style={{ margin: '12px 0 4px', maxWidth: 240 }}>Outfox the Fox</div>
+            <div className="h2" style={{ margin: '12px 0 4px', maxWidth: 240 }}>Outsmart {rival().name}</div>
             <div className="small" style={{ color: 'rgba(255,255,255,.7)', marginBottom: 12 }}>Complete 25 quests</div>
             <div className="bar" style={{ borderColor: 'rgba(255,255,255,.3)', background: 'rgba(255,255,255,.1)' }}><i style={{ width: `${((14 + doneToday) / 25) * 100}%` }} /></div>
             <div className="small" style={{ marginTop: 6, textAlign: 'right' }}>{14 + doneToday} / 25</div>

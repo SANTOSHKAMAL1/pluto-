@@ -13,12 +13,14 @@ const PLUTO_BG = { backgroundImage: 'url(/pluto.jpg)' };   // inline: avoids a V
 const CREW = [
   { img: '/mascots/goat.png', name: 'Guru Goat', role: 'The gentle teacher', tint: '#fbb817', say: ['Small steps, big brain. Let’s go!', 'Every mistake is a lesson, friend.', 'I’ll explain it with cricket if I have to.'] },
   { img: '/mascots/fox.png', name: 'Vex the Fox', role: 'The villain examiner', tint: '#e63a1a', say: ['Prove it, babe.', 'That answer? Mid. No cap.', 'Caught you in 4K skipping practice.'] },
-  { img: '/mascots/sheep.png', name: 'Coffee Sheep', role: 'Your hype-sheep', tint: '#2a9d9f', say: ['Baaa-rista says: one more lesson ☕', 'Streak alive! Keep it brewing.', 'You’re doing amazing, sweetie.'] },
+  { img: '/mascots/sheep.png', name: 'Coffee Sheep', role: 'The chill hype-sheep', tint: '#2a9d9f', say: ['Baaa-rista says: one more lesson ☕', 'Streak alive! Keep it brewing.', 'You’re doing amazing, sweetie.'] },
+  { img: '/mascots/cow.svg', name: 'Professor Moo', role: 'The kind professor', tint: '#f4b183', say: ['Step by step, dear. You’ve got this.', 'That answer was udderly brilliant!', 'Notes out — class is in session.'] },
+  { img: '/mascots/witch.svg', name: 'Morgana', role: 'The beautiful wicked witch', tint: '#b48ae0', say: ['Such a pretty mind, darling…', 'Tsk. A cursed answer.', 'Let’s see if you survive my spells.'] },
 ];
 
 const STEPS = [
-  ['Tell Goat about you', 'A quick chat — your name, what you want to master, how you like to learn.'],
-  ['Take the 5-question test', 'Any subject. Fox fires five questions and finds your weak spots.'],
+  ['Pick your hero & villain', 'A kind teacher and a wicked rival. They greet you by name — out loud.'],
+  ['Choose what to learn', 'Any subject, your level, your daily goal. You get a 7-day journey.'],
   ['Train your weakest skill', 'Goat teaches three bite-size cards built around your mistakes.'],
   ['Survive the Fox', 'Scenario, spot-the-bug, trick questions. Think you’re right? Prove it, babe.'],
   ['Repeat until Expert', 'Mastery climbs from Novice to Expert. Then new, harder skills unlock.'],
@@ -248,11 +250,11 @@ export default function Landing({ onAuth }) {
 
       {/* ---------- crew ---------- */}
       <section className="lp-crew">
-        <h2 className="lp-h light">Meet the crew.</h2>
-        <p className="lp-psst">Psst… tap the mascots.</p>
+        <h2 className="lp-h light">Pick a hero. Pick a villain.</h2>
+        <p className="lp-psst">Psst… tap them. Two more unlock during your first week.</p>
         <div className="lp-crew-grid">
           {CREW.map((c, i) => (
-            <button key={c.name} className="lp-mate" style={{ '--tint': c.tint, '--tilt': `${[-4, 3, -2][i]}deg` }} onClick={() => poke(i)}>
+            <button key={c.name} className="lp-mate" style={{ '--tint': c.tint, '--tilt': `${[-4, 3, -2, 2, -3][i]}deg` }} onClick={() => poke(i)}>
               {talk[i] != null && <span className="lp-bubble" key={talk[i]}>{c.say[talk[i]]}</span>}
               <img src={c.img} alt={c.name} />
               <span className="lp-num">{String(i + 1).padStart(2, '0')}</span>
@@ -275,7 +277,7 @@ export default function Landing({ onAuth }) {
       </section>
 
       <footer className="lp-foot">
-        <span>PLUTO · Build 10</span>
+        <span>PLUTO · Build 12</span>
         <span>Designed &amp; built by Santosh Kamal · © 2026</span>
       </footer>
     </div>

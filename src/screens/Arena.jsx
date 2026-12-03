@@ -1,5 +1,6 @@
 // Practice hub: Fox's Arena (hard), Goat's review (gentle), mistake hunt, Ask Goat.
 import TopBar from '../components/TopBar.jsx';
+import { teacher, rival } from '../characters.js';
 import { Stage, Avatar } from '../components/Persona.jsx';
 import Seal from '../components/Seal.jsx';
 
@@ -23,7 +24,7 @@ export default function Arena({ state, course, go, toast, setSession }) {
         <div className="card" style={{ marginTop: 16, background: 'var(--ink)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <Avatar who="fox" size={64} />
-            <div><span className="tag" style={{ color: 'var(--sakura)' }}>Hard · +30 XP</span><div className="h2" style={{ marginTop: 8 }}>Fox’s Arena</div></div>
+            <div><span className="tag" style={{ color: 'var(--sakura)' }}>Hard · +30 XP</span><div className="h2" style={{ marginTop: 8 }}>{rival().name}’s Arena</div></div>
           </div>
           <div className="small" style={{ color: 'rgba(255,255,255,.75)', margin: '12px 0 14px' }}>6 tricky questions on your 3 weakest skills: {weakest3.map(i => course.skills[i].name).join(', ')}.</div>
           <button className="btn red" onClick={() => setSession({ mode: 'arena', skills: weakest3 })}>Enter the arena</button>
@@ -32,7 +33,7 @@ export default function Arena({ state, course, go, toast, setSession }) {
         <div className="card" style={{ marginTop: 12 }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <Avatar who="goat" size={56} />
-            <div><div className="eyebrow">Gentle · +15 XP</div><div className="h3" style={{ marginTop: 4 }}>Goat’s review of all skills</div></div>
+            <div><div className="eyebrow">Gentle · +15 XP</div><div className="h3" style={{ marginTop: 4 }}>{teacher().short}’s review of all skills</div></div>
           </div>
           <button className="btn" style={{ marginTop: 14 }} onClick={() => setSession({ mode: 'review', skills: idx.slice(0, 6) })}>Review now</button>
         </div>
@@ -46,7 +47,7 @@ export default function Arena({ state, course, go, toast, setSession }) {
           <button className="card" style={{ textAlign: 'left' }} onClick={() => go('chat')}>
             <Seal text="?" size={36} />
             <div className="h3" style={{ marginTop: 6 }}>Chat</div>
-            <div className="small muted">Tag @Goat or @Fox</div>
+            <div className="small muted">{`Tag @${teacher().short} or @${rival().short}`}</div>
           </button>
         </div>
         <div style={{ margin: '20px 0 26px' }}>

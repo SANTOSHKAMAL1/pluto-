@@ -64,6 +64,6 @@ if (dev) {
 
 const port = process.env.PORT || 8097;
 app.listen(port, '0.0.0.0', () => {
-  console.log(`\n  Build 10 running:  http://localhost:${port}\n`);
+  console.log(`\n  Build 12 running:  http://localhost:${port}\n`);
   if (!process.env.GROQ_API_KEY) console.log('  WARNING: GROQ_API_KEY missing in .env - AI features will fail\n');
 });

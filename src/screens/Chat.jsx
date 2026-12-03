@@ -1,10 +1,12 @@
 // Group chat with Guru Goat and Vex the Fox. Tag @Goat, @Fox or both. They answer anything,
 // know your profile, and can update it when you ask ("@goat change my goal to …").
 import { useEffect, useRef, useState } from 'react';
+import { teacher, rival } from '../characters.js';
 import { personaReply, FIELD_LABEL } from '../ai.js';
 import { Speech, Avatar, Duet } from '../components/Persona.jsx';
 
-const tagsOf = t => ({ goat: /@goat\b/i.test(t), fox: /@fox\b/i.test(t), both: /@(both|all|everyone)\b/i.test(t) });
+const has = (t, w) => new RegExp('@' + w.replace(/[^a-z]/gi, '') + '\\b', 'i').test(t);
+const tagsOf = t => ({ goat: has(t, 'goat') || has(t, teacher().short), fox: has(t, 'fox') || has(t, rival().short), both: /@(both|all|everyone)\b/i.test(t) });
 
 function Highlight({ text }) {
   return text.split(/(@\w+)/g).map((p, i) => /^@\w+$/.test(p) ? <span key={i} className="tagged">{p}</span> : p);
@@ -55,7 +57,7 @@ export default function Chat({ state, update, course, toast }) {
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderBottom: '1px solid var(--rule-strong)' }}>
         <div style={{ display: 'flex' }}><Avatar who="goat" size={40} /><Avatar who="fox" size={40} style={{ marginLeft: -10 }} /></div>
-        <div style={{ flex: 1 }}><div className="h3">Goat & Fox</div><div className="small muted">Ask anything · tag @Goat or @Fox</div></div>
+        <div style={{ flex: 1 }}><div className="h3">{teacher().short} & {rival().short}</div><div className="small muted">Ask any doubt · tag @{teacher().short} or @{rival().short}</div></div>
         {chat.length > 0 && <button className="link" onClick={() => save([])}>Clear</button>}
       </div>
 
@@ -64,8 +66,8 @@ export default function Chat({ state, update, course, toast }) {
           <div style={{ padding: '10px 0 20px' }}>
             <Duet size={130} loop interval={4000} lines={[
               { who: 'goat', text: `Hi ${state.profile?.name || 'friend'}! Ask me anything — your course, coding, careers, even life questions.` },
-              { who: 'fox', text: 'Tag me with @Fox if you can handle the truth, meat-brain. Think you’re right? Prove it, babe.' },
-              { who: 'goat', text: 'You can also fix your profile here: “@Goat change my goal to …”' },
+              { who: 'fox', text: `Tag me with @${rival().short} if you can handle the truth. Think you’re right? Prove it.` },
+              { who: 'goat', text: `Got a doubt? Just ask — I explain it simply. You can also fix your profile: “@${teacher().short} change my goal to …”` },
             ]} />
           </div>
         )}
@@ -78,12 +80,12 @@ export default function Chat({ state, update, course, toast }) {
       </div>
 
       <div className="mention">
-        <button type="button" onClick={() => tag('@Goat')}><Avatar who="goat" size={22} />@Goat</button>
-        <button type="button" onClick={() => tag('@Fox')}><Avatar who="fox" size={22} />@Fox</button>
+        <button type="button" onClick={() => tag('@' + teacher().short)}><Avatar who="goat" size={22} />@{teacher().short}</button>
+        <button type="button" onClick={() => tag('@' + rival().short)}><Avatar who="fox" size={22} />@{rival().short}</button>
         <button type="button" onClick={() => tag('@both')}>@both</button>
       </div>
       <form className="composer" onSubmit={send}>
-        <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder="Ask anything… e.g. @Fox quiz me on loops" />
+        <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder={`Ask a doubt… e.g. @${rival().short} quiz me`} />
         <button className="btn red" style={{ width: 90 }} disabled={!text.trim() || !!busy}>Send</button>
       </form>
     </>

@@ -1,7 +1,9 @@
 // Static content: personas, subject ideas, league bots, badges, feed.
+import { roleChar } from './characters.js';
+// 'goat' = the teacher the learner picked, 'fox' = the rival they picked (see characters.js)
 export const PERSONAS = {
-  goat: { name: 'Guru Goat', img: '/avatars/goat.jpg', role: 'Teacher', color: '#4f9a2c' },
-  fox: { name: 'Vex the Fox', img: '/avatars/fox.jpg', role: 'Examiner', color: '#d62828' },
+  get goat() { const c = roleChar('goat'); return { ...c, role: 'Teacher' }; },
+  get fox() { const c = roleChar('fox'); return { ...c, role: 'Examiner' }; },
 };
 
 export const SUBJECTS = ['Python programming', 'Mathematics', 'Physics', 'SQL & databases', 'Spanish',

@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { api, getToken, setToken } from './api.js';
 import { useUserState } from './store.js';
 import { setFoxMode } from './ai.js';
+import { setCast, setVoiceOn } from './characters.js';
+import Welcome from './screens/Welcome.jsx';
 import Nav from './components/Nav.jsx';
 import Login from './screens/Login.jsx';
 import Landing from './screens/Landing.jsx';
@@ -51,7 +53,7 @@ export default function App() {
           : user ? <Main key={user.username} user={user} logout={logout} />
           : <Login onAuth={(token, u) => { setToken(token); setUser(u); }} />}
       </div>
-      <div className="credit">Build 10 · © 2026 Santosh Kamal</div>
+      <div className="credit">Build 12 · © 2026 Santosh Kamal</div>
     </div>
   );
 }
@@ -61,8 +63,10 @@ const TABBED = ['home', 'chat', 'arena', 'leaderboard', 'profile', 'quests', 'ba
 function Main({ user, logout }) {
   const [state, update] = useUserState(user.state, logout);
   setFoxMode(state.foxMode);
+  setCast(state.teacher || 'goat', state.rival || 'fox');
+  setVoiceOn(state.voice !== false);
   const course = state.courses[state.current];
-  const [screen, setScreen] = useState(!state.profile?.done ? 'interview' : course?.placed ? 'home' : 'courses');
+  const [screen, setScreen] = useState(!state.profile?.done ? 'welcome' : course?.placed ? 'home' : 'courses');
   const [session, setSession] = useState(null);   // { mode, skills:[idx] }
   const [toastMsg, setToastMsg] = useState('');
 
@@ -80,7 +84,13 @@ function Main({ user, logout }) {
     setSession({ mode: 'train', skills: [i] });
   };
 
-  const props = { user, state, update, course, go, toast, setSession, trainWeakest, logout };
+    // today's journey day = first unfinished one
+  const today = course?.plan?.days?.findIndex(d => !d.done) ?? -1;
+  const playDay = i => {
+    const d = course?.plan?.days?.[i]; if (!d) return;
+    setSession({ mode: 'day', day: i, focus: d.focus, title: d.title, skills: d.boss ? course.skills.map((_, k) => k).slice(0, 5) : [d.skill] });
+  };
+  const props = { user, state, update, course, go, toast, setSession, trainWeakest, logout, playDay, today };
 
   if (session && course) return (
     <>
@@ -91,6 +101,7 @@ function Main({ user, logout }) {
 
   return (
     <div className="screen">
+      {screen === 'welcome' && <Welcome {...props} />}
       {screen === 'courses' && <Onboard {...props} />}
       {screen === 'placement' && <Placement {...props} />}
       {screen === 'home' && <Home {...props} />}

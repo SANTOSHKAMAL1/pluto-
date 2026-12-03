@@ -21,7 +21,7 @@ export const courseKey = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 export function hydrate(saved) {
   const s = { ...DEFAULT, ...(saved || {}) };
-  if (s.model === 'qwen/qwen3.8-27b') s.model = DEFAULT.model;   // old default that Groq does not serve
+  if (!['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'].includes(s.model)) s.model = DEFAULT.model;
   if (s.day !== today()) {
     const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     s.streak = s.lastActive === y || s.lastActive === today() ? s.streak : (s.lastActive ? 0 : s.streak);

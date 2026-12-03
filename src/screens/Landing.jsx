@@ -4,6 +4,7 @@
 // Login is now a full desktop layout (no more phone frame before sign-in).
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import { googleLogin, emailLogin, emailSignup } from '../supabase.js';
 import '../landing.css';
 
 const LOAD_LINES = ['Fuelling the rocket. Patience, friend.', 'Waking up Goat…', 'Fox is sharpening his claws…', 'Almost in orbit…'];
@@ -59,22 +60,33 @@ function Marquee({ words, className, reverse }) {
 // the login / sign-up card that lands on top of the zoomed planet
 function LoginCard({ onAuth, live }) {
   const [mode, setMode] = useState('login');
-  const [f, setF] = useState({ name: '', username: '', password: '' });
+  const [f, setF] = useState({ name: '', email: '', password: '' });
   const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState('');
   const set = k => e => setF({ ...f, [k]: e.target.value });
-  const submit = async e => {
-    e.preventDefault(); setErr(''); setBusy(true);
-    try { const out = await api(mode === 'login' ? 'login' : 'register', { method: 'POST', body: f }); onAuth(out.token, out.user); }
-    catch (x) { setErr(x.message); }
-    setBusy(false);
+  const run = async (what, fn) => { setErr(''); setNote(''); setBusy(what); try { await fn(); } catch (x) { setErr(x.message || String(x)); } setBusy(''); };
+  const finish = async () => onAuth('', await api('me'));
+  const submit = e => {
+    e.preventDefault();
+    run('form', async () => {
+      const id = f.email.trim();
+      if (mode === 'login') {
+        if (!id.includes('@')) {   // older Pluto accounts use a username
+          const out = await api('login', { method: 'POST', body: { username: id, password: f.password } });
+          return onAuth(out.token, out.user);
+        }
+        await emailLogin(id, f.password); return finish();
+      }
+      if (f.password.length < 6) throw new Error('Password must be at least 6 characters.');
+      const session = await emailSignup(id, f.password, f.name.trim() || id.split('@')[0]);
+      if (session) return finish();
+      setNote(`Almost there! We sent a confirmation link to ${id}. Click it, then come back and log in.`);
+      setMode('login');
+    });
   };
-  const demo = async () => {
-    setErr(''); setBusy(true);
-    try { const out = await api('demo', { method: 'POST' }); onAuth(out.token, out.user); }
-    catch (x) { setErr(x.message); }
-    setBusy(false);
-  };
+  const google = () => run('google', googleLogin);
+  const demo = () => run('demo', async () => { const out = await api('demo', { method: 'POST' }); onAuth(out.token, out.user); });
   const tab = live ? 0 : -1;
   return (
     <form className="lp-login-card" onSubmit={submit}>
@@ -83,13 +95,18 @@ function LoginCard({ onAuth, live }) {
         <button type="button" tabIndex={tab} className={mode === 'register' ? 'on' : ''} onClick={() => { setMode('register'); setErr(''); }}>Sign up</button>
       </div>
       <h3>{mode === 'login' ? 'Welcome back.' : 'Begin your path.'}</h3>
-      {mode === 'register' && <label>Your name<input tabIndex={tab} value={f.name} onChange={set('name')} autoComplete="name" placeholder="What should Goat call you?" /></label>}
-      <label>Username<input tabIndex={tab} value={f.username} onChange={set('username')} autoComplete="username" autoCapitalize="none" placeholder="username" /></label>
+      <button type="button" tabIndex={tab} className="lp-google" disabled={!!busy} onClick={google}>
+        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
+      </button>
+      <div className="lp-or"><span>or with email</span></div>
+      {mode === 'register' && <label>Your name<input tabIndex={tab} value={f.name} onChange={set('name')} autoComplete="name" placeholder="What should we call you?" /></label>}
+      <label>{mode === 'login' ? 'Email (or old username)' : 'Email'}<input tabIndex={tab} type={mode === 'login' ? 'text' : 'email'} value={f.email} onChange={set('email')} autoComplete={mode === 'login' ? 'username' : 'email'} autoCapitalize="none" placeholder="you@example.com" /></label>
       <label>Password<input tabIndex={tab} type="password" value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="••••••••" /></label>
       {err && <div className="lp-err">{err}</div>}
-      <button tabIndex={tab} className="lp-btn full" disabled={busy || !f.username || !f.password}>{busy ? '…' : mode === 'login' ? 'Log in →' : 'Create account →'}</button>
-      <div className="lp-or"><span>or</span></div>
-      <button tabIndex={tab} type="button" className="lp-btn ghost-dark full" disabled={busy} onClick={demo}>Try the demo · no sign-up</button>
+      {note && <div className="lp-note">{note}</div>}
+      <button tabIndex={tab} className="lp-btn full" disabled={!!busy || !f.email || !f.password}>{busy === 'form' ? '…' : mode === 'login' ? 'Log in →' : 'Create account →'}</button>
+      <button tabIndex={tab} type="button" className="lp-btn ghost-dark full" disabled={!!busy} onClick={demo}>{busy === 'demo' ? '…' : 'Try the demo · no sign-up'}</button>
     </form>
   );
 }
@@ -209,7 +226,7 @@ export default function Landing({ onAuth }) {
             <div className="lp-login-left">
               <div className="lp-touch">TOUCHDOWN ✦ PLUTO</div>
               <h2>YOU MADE<br />IT TO<br /><em>PLUTO.</em></h2>
-              <p>Log in to pick up your streak — or sign up and let Goat interview you. Fox is already waiting.</p>
+              <p>Log in to pick up your streak — or sign up, pick your hero and your villain, and start your first week.</p>
               <div className="lp-login-crew">
                 <img src="/mascots/goat.png" alt="" />
                 <img src="/mascots/fox.png" alt="" />

@@ -4,6 +4,7 @@ import { useUserState } from './store.js';
 import { setFoxMode } from './ai.js';
 import { setCast, setVoiceOn } from './characters.js';
 import Welcome from './screens/Welcome.jsx';
+import { initSupabase, onAuth, supaLogout } from './supabase.js';
 import Nav from './components/Nav.jsx';
 import Login from './screens/Login.jsx';
 import Landing from './screens/Landing.jsx';
@@ -22,7 +23,7 @@ import Feed from './screens/Feed.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);       // { username, name, state }
-  const [booting, setBooting] = useState(!!getToken());
+  const [booting, setBooting] = useState(true);
 
   // fit the 430x932 phone into the window
   useEffect(() => {
@@ -36,11 +37,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!getToken()) return;
-    api('me').then(setUser).catch(() => setToken('')).finally(() => setBooting(false));
+    let sub;
+    (async () => {
+      await initSupabase();
+      if (getToken()) await api('me').then(setUser).catch(() => setToken(''));
+      setBooting(false);
+      // Google redirect or email sign-in finished -> load the profile
+      sub = onAuth((event, session) => {
+        if (event === 'SIGNED_IN' && session) api('me').then(setUser).catch(() => {});
+        if (event === 'SIGNED_OUT') setUser(null);
+      });
+    })();
+    return () => sub?.data?.subscription?.unsubscribe();
   }, []);
 
-  const logout = () => { api('logout', { method: 'POST' }).catch(() => {}); setToken(''); setUser(null); };
+  const logout = () => { api('logout', { method: 'POST' }).catch(() => {}); setToken(''); supaLogout(); setUser(null); };
 
   // Build 10: logged-out visitors get the full-screen landing page with the desktop login built in
   if (!user && !booting) return <Landing onAuth={(token, u) => { setToken(token); setUser(u); }} />;

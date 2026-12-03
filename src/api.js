@@ -1,6 +1,9 @@
 // Talks to our own server: login, saved progress, and the Groq proxy.
 const TOKEN = 'pluto-token';
-export const getToken = () => { try { return localStorage.getItem(TOKEN) || ''; } catch { return ''; } };
+let supaToken = '';
+export const setSupaToken = t => { supaToken = t || ''; };
+// Supabase session (Google / email) wins; otherwise the legacy Pluto token (username, demo)
+export const getToken = () => { if (supaToken) return supaToken; try { return localStorage.getItem(TOKEN) || ''; } catch { return ''; } };
 export const setToken = t => { try { t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN); } catch {} };
 
 export async function api(path, { method = 'GET', body } = {}) {
@@ -10,7 +13,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   let data;
-  try { data = await res.json(); } catch { throw new Error(`Server returned ${res.status}. Is start.bat still running?`); }
+  try { data = await res.json(); } catch { throw new Error(`Server returned ${res.status}. Please try again in a moment.`); }
   if (!res.ok) {
     const err = new Error(data?.error?.message || data?.error || `Request failed (${res.status})`);
     err.status = res.status;

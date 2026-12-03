@@ -1,10 +1,10 @@
-# /etc/systemd/system/duolingo-clone.service
+# /etc/systemd/system/pluto.service
 [Unit]
-Description=Duolingo Clone Build 07 (React + Groq)
+Description=Pluto (React + Groq)
 After=network.target
 
 [Service]
-WorkingDirectory=/var/www/duolingo-clone
+WorkingDirectory=/var/www/pluto
 ExecStart=/usr/bin/node server.js
 Restart=always
 Environment=NODE_ENV=production

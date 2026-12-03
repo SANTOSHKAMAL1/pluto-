@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { handleGroq } from './api/groqProxy.js';
 import * as users from './api/users.js';
+import { tts, initTts } from './api/tts.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const dev = process.argv.includes('--dev');
@@ -21,6 +22,7 @@ if (existsSync(envFile)) {
 }
 
 users.initStore(dir);
+initTts(process.env.DATA_DIR || path.join(dir, 'data'));
 const app = express();
 app.use(express.json({ limit: '500kb' }));
 
@@ -40,6 +42,14 @@ app.post('/api/logout', auth, (req, res) => { users.logout(req.user, req.token);
 app.get('/api/me', auth, (req, res) => res.json(users.publicUser(req.user)));
 app.put('/api/me', auth, (req, res) => send(res, users.setState(req.user, req.body.state)));
 app.get('/api/leaderboard', auth, (req, res) => res.json(users.leaderboard()));
+
+app.post('/api/tts', auth, async (req, res) => {
+  try {
+    const out = await tts(req.body || {}, process.env);
+    if (out.error) return res.status(out.status >= 400 ? out.status : 502).json({ error: out.error });
+    res.set({ 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400' }).send(out.audio);
+  } catch (e) { res.status(502).json({ error: 'Voice failed: ' + e.message }); }
+});
 
 app.post('/api/groq', auth, async (req, res) => {
   try {

@@ -9,7 +9,7 @@ export const CHARACTERS = {
     tag: 'The gentle explorer-teacher',
     vibe: 'Patient, warm and curious. Explains with tiny everyday stories.',
     persona: 'Guru Goat: a gentle, warm explorer-teacher. Patient, encouraging, simple words, small everyday analogies, celebrates effort.',
-    voice: { pitch: 1.05, rate: 0.95, prefer: 'male' },
+    voice: { tts: 'daniel', mood: 'warm', pitch: 1.05, rate: 0.95, prefer: 'male' },
     hello: n => `Hey ${n}! I'm Guru Goat. Small steps, big brain — I'll walk every trail with you.`,
   },
   sheep: {
@@ -17,7 +17,7 @@ export const CHARACTERS = {
     tag: 'The chill hype-sheep',
     vibe: 'Laid-back, funny, hypes every win. Teaches with memes and coffee breaks.',
     persona: 'Coffee Sheep: a laid-back, cool hype-sheep in sunglasses who loves coffee. Relaxed, funny, uses light slang, hypes every small win, explains with relatable modern examples and keeps things stress-free.',
-    voice: { pitch: 0.85, rate: 1.0, prefer: 'male' },
+    voice: { tts: 'troy', mood: 'casual', pitch: 0.85, rate: 1.0, prefer: 'male' },
     hello: n => `Yo ${n}! Coffee Sheep here. Grab a cup — we're gonna make learning feel easy.`,
   },
   cow: {
@@ -25,7 +25,7 @@ export const CHARACTERS = {
     tag: 'The kind, wise professor',
     vibe: 'Motherly and wise. Clear step-by-step notes and lots of praise.',
     persona: 'Professor Moo: a kind, motherly cow professor with round glasses. Clear, structured, step-by-step explanations, lots of praise, occasional gentle cow puns ("udderly brilliant").',
-    voice: { pitch: 1.2, rate: 0.92, prefer: 'female' },
+    voice: { tts: 'diana', mood: 'warm', pitch: 1.2, rate: 0.92, prefer: 'female' },
     hello: n => `Hello ${n}, dear! I'm Professor Moo. We'll take it one step at a time — you'll be udderly brilliant.`,
   },
   owl: {
@@ -33,7 +33,7 @@ export const CHARACTERS = {
     tag: 'The midnight scholar', unlockDay: 3,
     vibe: 'Deep thinker. Gives the "why" behind everything, loves clever tricks.',
     persona: 'Sage Hoot: a wise, calm owl scholar in a graduation cap. Explains the deeper "why", shares memory tricks and mnemonics, speaks thoughtfully.',
-    voice: { pitch: 0.75, rate: 0.88, prefer: 'male' },
+    voice: { tts: 'austin', mood: 'calm', pitch: 0.75, rate: 0.88, prefer: 'male' },
     hello: n => `Hoo-hoo, ${n}. I am Sage Hoot. You've earned my wisdom — let's learn the why behind everything.`,
   },
   fox: {
@@ -42,7 +42,7 @@ export const CHARACTERS = {
     vibe: 'Sarcastic Gen-Z roaster. "Prove it, babe."',
     persona: "Vex the Fox: a theatrical villain with main-character energy — cold, superior, darkly funny. Talks pure Gen Z ('no cap', 'that's mid', 'caught in 4K', 'NPC energy', 'the audacity'). Roasts mistakes and laziness hard but never the person's identity, body, family or health. No curse words. When the learner claims they're right he says \"Prove it, babe.\" and demands reasoning.",
     playful: "Vex the Fox: a sly, sarcastic trickster examiner. Teases mistakes, never the learner. Playful, no profanity.",
-    voice: { pitch: 0.8, rate: 1.05, prefer: 'male' },
+    voice: { tts: 'austin', mood: 'sarcastic', pitch: 0.8, rate: 1.05, prefer: 'male' },
     hello: n => `Well, well… ${n}. I'm Vex. I ask the questions here. Prove it, babe.`,
   },
   witch: {
@@ -51,7 +51,7 @@ export const CHARACTERS = {
     vibe: 'Glamorous, elegant, deliciously wicked. Smiles sweetly, then sets a trap.',
     persona: 'Morgana: a stunningly beautiful, glamorous wicked witch. Elegant, velvet-voiced, theatrical and charming, but secretly ruthless: compliments sweetly, then springs tricky traps. Calls the learner "darling" or "little apprentice". Teases mistakes with magical drama ("tsk, a cursed answer"). Never insults identity, body, family or health. No curse words.',
     playful: 'Morgana: a beautiful, mischievous witch who teases mistakes playfully and calls the learner "darling". No profanity.',
-    voice: { pitch: 1.25, rate: 0.9, prefer: 'female' },
+    voice: { tts: 'hannah', mood: 'sultry', pitch: 1.25, rate: 0.9, prefer: 'female' },
     hello: n => `Ahh, ${n}, darling… I'm Morgana. Such a pretty mind. Let's see how long it survives my spells.`,
   },
   dragon: {
@@ -59,7 +59,7 @@ export const CHARACTERS = {
     tag: 'The boss-level dragon', unlockDay: 6,
     vibe: 'Final-boss energy. Hard questions, smoky one-liners.',
     persona: 'Ember: a cocky little dragon with final-boss energy. Blunt, dramatic, smoky one-liners, loves "boss fight" and gaming language. Hard questions. Never insults identity. No curse words.',
-    voice: { pitch: 0.55, rate: 0.95, prefer: 'male' },
+    voice: { tts: 'troy', mood: 'menacing', pitch: 0.55, rate: 0.95, prefer: 'male' },
     hello: n => `RAWR. ${n}. I'm Ember, the boss level. Bring your A-game or get roasted.`,
   },
 };
@@ -83,7 +83,8 @@ export const roleChar = role => CHARACTERS[cast[role === 'fox' ? 'fox' : 'goat']
 export const teacher = () => roleChar('goat');
 export const rival = () => roleChar('fox');
 
-// ---- voices (free, built into the browser) ----
+// ---- voices: natural Groq Orpheus voices from our server, browser voice as fallback ----
+import { getToken } from './api.js';
 let voiceOn = true;
 export const setVoiceOn = v => { voiceOn = v !== false; };
 const FEMALE = /female|woman|samantha|victoria|karen|moira|tessa|zira|susan|serena|fiona|google uk english female|google us english/i;
@@ -96,18 +97,71 @@ function pickVoice(prefer) {
   const re = prefer === 'female' ? FEMALE : MALE;
   return pool.find(v => re.test(v.name) && !(prefer === 'male' && /female/i.test(v.name))) || pool[0] || null;
 }
-
-export function speakAs(id, text, { force = false } = {}) {
+function browserSay(c, text) {
   try {
-    if ((!voiceOn && !force) || !text || typeof speechSynthesis === 'undefined') return;
-    const c = CHARACTERS[id] || roleChar(id);
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text).replace(/[*_#`]/g, ''));
+    if (typeof speechSynthesis === 'undefined') return;
+    const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(c?.voice?.prefer);
     if (v) u.voice = v;
     u.pitch = c?.voice?.pitch ?? 1; u.rate = c?.voice?.rate ?? 1; u.lang = v?.lang || 'en-US';
     speechSynthesis.speak(u);
   } catch {}
 }
-export const hush = () => { try { speechSynthesis.cancel(); } catch {} };
-if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = () => {};
+
+// split into <=190-char pieces at sentence/comma boundaries (Orpheus takes 200 chars max)
+export function chunks(text, max = 190) {
+  const parts = String(text).match(/[^.!?…]+[.!?…]*\s*/g) || [String(text)];
+  const out = []; let cur = '';
+  for (let p of parts) {
+    while (p.length > max) { const cut = p.lastIndexOf(',', max) > 40 ? p.lastIndexOf(',', max) + 1 : p.lastIndexOf(' ', max) || max; out.push((cur + p.slice(0, cut)).trim()); cur = ''; p = p.slice(cut); }
+    if ((cur + p).length > max) { out.push(cur.trim()); cur = p; } else cur += p;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.filter(Boolean).slice(0, 6);
+}
+
+const tidy = t => String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>]/g, '').replace(/https?:\S+/g, '').replace(/\s+/g, ' ').trim();
+let serverVoice = true;          // turns off for this visit if the server can't make voices
+let run = 0;                      // bumping this cancels whatever is playing
+let audio = null;
+const cache = new Map();
+
+async function fetchClip(c, text, i) {
+  const k = c.id + '|' + text + '|' + i;
+  if (cache.has(k)) return cache.get(k);
+  const p = fetch('/api/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+    body: JSON.stringify({ text, voice: c.voice.tts, style: i === 0 ? c.voice.mood : '' }),
+  }).then(async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'voice ' + r.status); return URL.createObjectURL(await r.blob()); });
+  cache.set(k, p); p.catch(() => cache.delete(k));
+  if (cache.size > 80) cache.delete(cache.keys().next().value);
+  return p;
+}
+
+export async function speakAs(id, text, { force = false } = {}) {
+  if ((!voiceOn && !force) || !text) return;
+  const c = CHARACTERS[id] || roleChar(id);
+  const clean = tidy(text);
+  if (!clean) return;
+  hush();
+  const me = ++run;
+  if (!serverVoice || !c?.voice?.tts || !getToken()) return browserSay(c, clean);
+  const parts = chunks(clean);
+  try {
+    let next = fetchClip(c, parts[0], 0);
+    for (let i = 0; i < parts.length; i++) {
+      const url = await next;
+      if (me !== run) return;
+      if (i + 1 < parts.length) next = fetchClip(c, parts[i + 1], i + 1);   // fetch the next piece while this one plays
+      await new Promise(res => { audio = new Audio(url); audio.onended = res; audio.onerror = res; audio.play().catch(res); });
+      if (me !== run) return;
+    }
+  } catch (e) {
+    if (me !== run) return;
+    if (/terms|401|403|500|missing/i.test(e.message)) serverVoice = false;
+    console.warn('Natural voice unavailable, using browser voice:', e.message);
+    browserSay(c, clean);
+  }
+}
+export const hush = () => { run++; try { audio?.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} };

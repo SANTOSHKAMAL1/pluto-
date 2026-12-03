@@ -1,5 +1,6 @@
 // Training session: Goat teaches (train mode) -> Fox quizzes -> mastery update -> Goat & Fox banter.
 import { useEffect, useRef, useState } from 'react';
+import { SendIcon } from '../components/Icons.jsx';
 import { teach, quiz, judge, banter, norm, nextMastery, levelName, dispute } from '../ai.js';
 import QuestionView, { useBank, isReady, answerText, expected } from '../components/QuestionView.jsx';
 import { Stage, Duet, Avatar } from '../components/Persona.jsx';
@@ -240,7 +241,7 @@ export default function Session({ state, update, course, config, onExit, toast }
         </div>
         <form className="composer" onSubmit={e => { e.preventDefault(); ask(); }}>
           <input autoFocus value={doubt.text} placeholder="Type your doubt…" onChange={e => setDoubt(d => ({ ...d, text: e.target.value }))} />
-          <button className="btn red" style={{ width: 90 }} disabled={!doubt.text.trim() || doubt.busy}>Ask</button>
+          <button className="send-btn" aria-label="Send" disabled={!doubt.text.trim() || doubt.busy}><SendIcon size={22} /></button>
         </form>
         <div className="footer"><button className="btn green" onClick={() => setDoubt(null)}>Back to the lesson</button></div>
       </div>

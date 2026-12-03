@@ -20,3 +20,4 @@ export const Bolt = p => <S {...p}><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill
 export const Check = p => <S {...p}><path d="M4 12l5 5L20 6"/></S>;
 export const Spark = p => <S {...p}><path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3"/></S>;
 export const ChatIcon = p => <S {...p}><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></S>;
+export const SendIcon = p => <S {...p}><path d="M4 12 20 4l-6 16-3-7-7-1Z" fill="currentColor"/></S>;

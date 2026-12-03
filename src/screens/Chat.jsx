@@ -1,6 +1,7 @@
 // Group chat with Guru Goat and Vex the Fox. Tag @Goat, @Fox or both. They answer anything,
 // know your profile, and can update it when you ask ("@goat change my goal to …").
 import { useEffect, useRef, useState } from 'react';
+import { SendIcon } from '../components/Icons.jsx';
 import { teacher, rival } from '../characters.js';
 import { personaReply, FIELD_LABEL } from '../ai.js';
 import { Speech, Avatar, Duet } from '../components/Persona.jsx';
@@ -86,7 +87,7 @@ export default function Chat({ state, update, course, toast }) {
       </div>
       <form className="composer" onSubmit={send}>
         <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder={`Ask a doubt… e.g. @${rival().short} quiz me`} />
-        <button className="btn red" style={{ width: 90 }} disabled={!text.trim() || !!busy}>Send</button>
+        <button className="send-btn" aria-label="Send" disabled={!text.trim() || !!busy}><SendIcon size={22} /></button>
       </form>
     </>
   );

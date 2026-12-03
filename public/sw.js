@@ -1,7 +1,7 @@
 // Pluto service worker: installable app + works on a flaky connection.
 // Built files and pictures: cache-first. Pages: network-first, cached copy when offline.
 // /api/* (login, AI, voices, progress) is never cached.
-const VERSION = 'pluto-v13';
+const VERSION = 'pluto-v14';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/pluto.jpg',
   '/mascots/goat.png', '/mascots/fox.png', '/mascots/sheep.png', '/mascots/cow.svg', '/mascots/witch.svg', '/mascots/owl.svg', '/mascots/dragon.svg'];
 

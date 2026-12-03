@@ -1,5 +1,6 @@
 // First-login interview: Goat (with Fox chipping in) builds the learner's profile in a chat.
 import { useEffect, useRef, useState } from 'react';
+import { SendIcon } from '../components/Icons.jsx';
 import { interview, PROFILE_FIELDS, FIELD_LABEL } from '../ai.js';
 import { Speech, Avatar } from '../components/Persona.jsx';
 
@@ -76,7 +77,7 @@ export default function Interview({ user, state, update, go }) {
 
       <form className="composer" onSubmit={send}>
         <input value={text} onChange={e => setText(e.target.value)} placeholder="Type your answer…" autoFocus />
-        <button className="btn red" style={{ width: 90 }} disabled={!text.trim() || busy}>Send</button>
+        <button className="send-btn" aria-label="Send" disabled={!text.trim() || busy}><SendIcon size={22} /></button>
       </form>
     </>
   );

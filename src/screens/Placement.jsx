@@ -1,5 +1,6 @@
 // 5-question placement test (Fox asks), then AI assessment -> skill map + Goat/Fox dialogue.
 import { useEffect, useState } from 'react';
+import { teacher, rival } from '../characters.js';
 import { placement, assess, norm, levelName } from '../ai.js';
 import { courseKey } from '../store.js';
 import QuestionView, { useBank, isReady, answerText, expected } from '../components/QuestionView.jsx';
@@ -72,7 +73,7 @@ export default function Placement({ state, update, go, setSession }) {
           <div className="small" style={{ color: 'var(--red)', maxWidth: 320 }}>{err}</div>
           <button className="btn" style={{ maxWidth: 240 }} onClick={test && results.length === test.questions.length ? () => runAssess(results) : load}>Retry</button>
         </>) : (<>
-          <div className="h2">{phase === 'assessing' ? 'Fox is marking…' : 'Building your test'}</div>
+          <div className="h2">{phase === 'assessing' ? `${rival().short} is marking…` : 'Building your test'}</div>
           <div className="small muted">{p.subject}</div>
         </>)}
       </div>

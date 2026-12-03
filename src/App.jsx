@@ -2,6 +2,9 @@ import { useEffect, useState, useCallback } from 'react';
 import { api, getToken, setToken } from './api.js';
 import { useUserState } from './store.js';
 import { setFoxMode } from './ai.js';
+import { setCast, setVoiceOn } from './characters.js';
+import Welcome from './screens/Welcome.jsx';
+import { initSupabase, onAuth, supaLogout } from './supabase.js';
 import Nav from './components/Nav.jsx';
 import Login from './screens/Login.jsx';
 import Landing from './screens/Landing.jsx';
@@ -20,7 +23,7 @@ import Feed from './screens/Feed.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);       // { username, name, state }
-  const [booting, setBooting] = useState(!!getToken());
+  const [booting, setBooting] = useState(true);
 
   // fit the 430x932 phone into the window
   useEffect(() => {
@@ -34,23 +37,34 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!getToken()) return;
-    api('me').then(setUser).catch(() => setToken('')).finally(() => setBooting(false));
+    let sub;
+    (async () => {
+      await initSupabase();
+      if (getToken()) await api('me').then(setUser).catch(() => setToken(''));
+      setBooting(false);
+      // Google redirect or email sign-in finished -> load the profile
+      sub = onAuth((event, session) => {
+        if (event === 'SIGNED_IN' && session) api('me').then(setUser).catch(() => {});
+        if (event === 'SIGNED_OUT') setUser(null);
+      });
+    })();
+    return () => sub?.data?.subscription?.unsubscribe();
   }, []);
 
-  const logout = () => { api('logout', { method: 'POST' }).catch(() => {}); setToken(''); setUser(null); };
+  const logout = () => { api('logout', { method: 'POST' }).catch(() => {}); setToken(''); supaLogout(); setUser(null); };
 
   // Build 10: logged-out visitors get the full-screen landing page with the desktop login built in
   if (!user && !booting) return <Landing onAuth={(token, u) => { setToken(token); setUser(u); }} />;
 
   return (
     <div className="stage">
+      <div className="orbit" aria-hidden />
       <div className="phone">
         {booting ? <div className="screen"><div className="loader"><span className="kanji">Pluto</span></div></div>
           : user ? <Main key={user.username} user={user} logout={logout} />
           : <Login onAuth={(token, u) => { setToken(token); setUser(u); }} />}
       </div>
-      <div className="credit">Build 10 · © 2026 Santosh Kamal</div>
+      <div className="credit">Build 12 · © 2026 Santosh Kamal</div>
     </div>
   );
 }
@@ -60,8 +74,16 @@ const TABBED = ['home', 'chat', 'arena', 'leaderboard', 'profile', 'quests', 'ba
 function Main({ user, logout }) {
   const [state, update] = useUserState(user.state, logout);
   setFoxMode(state.foxMode);
+  setCast(state.teacher || 'goat', state.rival || 'fox');
+  setVoiceOn(state.voice !== false);
   const course = state.courses[state.current];
-  const [screen, setScreen] = useState(!state.profile?.done ? 'interview' : course?.placed ? 'home' : 'courses');
+  // home-screen shortcuts open /?go=chat or /?go=home
+  const [screen, setScreen] = useState(() => {
+    if (!state.profile?.done) return 'welcome';
+    if (!course?.placed) return 'courses';
+    const want = new URLSearchParams(location.search).get('go');
+    return ['home', 'chat'].includes(want) ? want : 'home';
+  });
   const [session, setSession] = useState(null);   // { mode, skills:[idx] }
   const [toastMsg, setToastMsg] = useState('');
 
@@ -79,7 +101,13 @@ function Main({ user, logout }) {
     setSession({ mode: 'train', skills: [i] });
   };
 
-  const props = { user, state, update, course, go, toast, setSession, trainWeakest, logout };
+    // today's journey day = first unfinished one
+  const today = course?.plan?.days?.findIndex(d => !d.done) ?? -1;
+  const playDay = i => {
+    const d = course?.plan?.days?.[i]; if (!d) return;
+    setSession({ mode: 'day', day: i, focus: d.focus, title: d.title, skills: d.boss ? course.skills.map((_, k) => k).slice(0, 5) : [d.skill] });
+  };
+  const props = { user, state, update, course, go, toast, setSession, trainWeakest, logout, playDay, today };
 
   if (session && course) return (
     <>
@@ -90,6 +118,7 @@ function Main({ user, logout }) {
 
   return (
     <div className="screen">
+      {screen === 'welcome' && <Welcome {...props} />}
       {screen === 'courses' && <Onboard {...props} />}
       {screen === 'placement' && <Placement {...props} />}
       {screen === 'home' && <Home {...props} />}

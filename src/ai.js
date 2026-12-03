@@ -1,12 +1,13 @@
 // All AI prompts. Two personas: Guru Goat (gentle teacher) and Vex the Fox (sly examiner).
 import { groq } from './api.js';
 
-export const GOAT = 'Guru Goat: a gentle, warm explorer-teacher. Patient, encouraging, simple words, small everyday analogies, celebrates effort.';
-const FOX_PLAYFUL = "Vex the Fox: a sly, sarcastic trickster examiner. Warns, teases and challenges the learner to train harder. He mocks the MISTAKE or the difficulty, never the learner's intelligence, worth, job or looks. Playful, no profanity.";
-const FOX_SAVAGE = "Vex the Fox: a theatrical villain with main-character energy — cold, superior, darkly funny. He talks pure Gen Z: uses 'no cap', 'that's mid', 'big L', 'fr fr', 'not it', 'it's giving chaos', 'ratio'd', 'caught in 4K', 'NPC energy', 'ate zero crumbs', 'touch grass', 'understood the assignment (you didn't)', 'lowkey embarrassing', 'slay... wait no', 'this ain't it', 'the audacity'. Roasts the learner's mistakes and laziness HARD, but zero attacks on identity, body, family, race, gender, religion or health — roast the WORK, not the person. No curse words. Whenever the learner says they are right, argues, or brags, he replies with \"Prove it, babe.\" and demands their reasoning, and only concedes — grudgingly — if they truly prove it.";
+import { teacher, rival } from './characters.js';
+// The learner's chosen teacher plays the "Goat" role and their chosen rival the "Fox" role.
+const goat = () => `${teacher().persona} (Teacher role — called "Goat" in JSON keys below; always speak as ${teacher().name}.)`;
 let foxMode = 'savage';
 export const setFoxMode = m => { foxMode = m === 'playful' ? 'playful' : 'savage'; };
-const fox = () => (foxMode === 'playful' ? FOX_PLAYFUL : FOX_SAVAGE);
+const fox = () => `${foxMode === 'playful' && rival().playful ? rival().playful : rival().persona} (Rival/examiner role — called "Fox" in JSON keys below; always speak as ${rival().name}.)`;
+export const GOAT_NAME = () => teacher().name;
 
 const QTYPES = (lang) => `Question types (JSON):
 {"type":"mcq","prompt":"...","options":["4 distinct options"],"answer":"exact text of correct option","explain":"Goat's gentle 1-2 sentence explanation","fox":"Fox's short teasing remark if the learner gets it wrong"}
@@ -36,7 +37,7 @@ Prefer mcq and short. Mix angles: one definition at most, the rest scenarios, pr
 // 2. Assess placement answers -> mastery per skill + Goat/Fox dialogue
 export async function assess(model, course, results) {
   const sys = `You assess a placement test. For each skill give mastery 0-100 (wrong answer: 5-30, right on easy: 40-60, right on hard: 60-80). Judge typed "short" answers generously on meaning.
-Then write a short dialogue reacting to the result: 4 lines alternating Fox then Goat. ${fox()} ${GOAT} Fox warns about the weakest skills; Goat reassures and states the plan (train weakest first). They may talk to each other.
+Then write a short dialogue reacting to the result: 4 lines alternating Fox then Goat. ${fox()} ${goat()} Fox warns about the weakest skills; Goat reassures and states the plan (train weakest first). They may talk to each other.
 Return JSON: {"mastery":[5 numbers in skill order],"correct":[true/false per question],"dialog":[{"who":"fox"|"goat","text":"..."}]}`;
   const body = `Subject: ${course.subject}\nSkills: ${course.skills.map((s, i) => `${i}. ${s.name}`).join('; ')}\n` +
     results.map((r, i) => `Q${i} (skill ${r.skill}): ${r.prompt}\nExpected: ${r.expected}\nLearner: ${r.given || '(blank)'}${r.auto != null ? ` [auto-checked: ${r.auto ? 'correct' : 'wrong'}]` : ''}`).join('\n');
@@ -44,8 +45,8 @@ Return JSON: {"mastery":[5 numbers in skill order],"correct":[true/false per que
 }
 
 // 3. Goat teaches a mini lesson on one skill
-export async function teach(model, course, skill, mistakes, profile) {
-  const sys = `${GOAT} You teach one skill in 3 short cards for a learner at ${skill.mastery}/100 mastery (${dlevel(skill.mastery)}).
+export async function teach(model, course, skill, mistakes, profile, { cards = 3, focus = '' } = {}) {
+  const sys = `${goat()} You teach one skill in ${cards} short cards${focus ? ` focused on today's topic: "${focus}"` : ''} for a learner at ${skill.mastery}/100 mastery (${dlevel(skill.mastery)}).
 Each card: a title, a 2-4 sentence explanation, and one concrete example. Build on the learner's recent mistakes if any. Use examples from their interests and match their learning style when you can.
 Also add a one-line interruption from ${fox()} (a warning about what he will test).
 Return JSON: {"goat":"Goat's warm 1-sentence intro","cards":[{"title":"...","body":"...","example":"..."}],"fox":"Fox's one-line warning"}`;
@@ -80,7 +81,7 @@ export async function judge(model, course, q, given) {
 
 // 6. Goat & Fox talk after a session
 export async function banter(model, course, skill, before, after, score, misses) {
-  const sys = `Write a 4-line dialogue between ${fox()} and ${GOAT} after the learner's training session. They talk to each other AND to the learner. Fox warns or grudgingly admits progress; Goat encourages and names the next step. Reference the actual result. Each line max 25 words.
+  const sys = `Write a 4-line dialogue between ${fox()} and ${goat()} after the learner's training session. They talk to each other AND to the learner. Fox warns or grudgingly admits progress; Goat encourages and names the next step. Reference the actual result. Each line max 25 words.
 Return JSON {"dialog":[{"who":"fox"|"goat","text":"..."}]}`;
   const out = await groq(model, [{ role: 'system', content: sys }, { role: 'user', content: `Subject: ${course.subject}. Skill: ${skill}. Score ${score}%. Mastery ${before} → ${after}.${misses.length ? ' Missed: ' + misses.slice(0, 3).join('; ') : ' No mistakes.'}` }], { json: true, temperature: 0.9 });
   return out.dialog || [];
@@ -91,7 +92,7 @@ export async function goatChat(model, course, chat) {
   const msgs = chat.slice(-14).map(m => m.who === 'goat'
     ? { role: 'assistant', content: m.text }
     : { role: 'user', content: m.who === 'fox' ? `[Vex the Fox interrupts]: ${m.text}` : m.text });
-  return groq(model, [{ role: 'system', content: `${GOAT} You tutor the learner in ${course.subject}. Their skills: ${course.skills.map(s => `${s.name} ${s.mastery}/100`).join(', ')}. Answer clearly in under 120 words, give a small example, end with a gentle check question. If Fox interrupted, respond to him kindly but firmly in one sentence.` }, ...msgs], { temperature: 0.6 });
+  return groq(model, [{ role: 'system', content: `${goat()} You tutor the learner in ${course.subject}. Their skills: ${course.skills.map(s => `${s.name} ${s.mastery}/100`).join(', ')}. Answer clearly in under 120 words, give a small example, end with a gentle check question. If Fox interrupted, respond to him kindly but firmly in one sentence.` }, ...msgs], { temperature: 0.6 });
 }
 export async function foxInterrupt(model, course, chat) {
   const last = chat.slice(-4).map(m => `${m.who}: ${m.text}`).join('\n');
@@ -141,11 +142,11 @@ export function profileLine(p) {
 
 // Goat interviews the new user (Fox may chip in). Returns { goat, fox, profile, done }
 export async function interview(model, accountName, chat, profile) {
-  const sys = `${GOAT} You are welcoming a new learner and building their profile through a friendly chat. ${fox()} may add a short teasing line sometimes.
+  const sys = `${goat()} You are welcoming a new learner and building their profile through a friendly chat. ${fox()} may add a short teasing line sometimes.
 Collect these fields, ONE question at a time, in this order, skipping any already filled: name (what to call them), role (student / job), learn (what they want to master — any subject or skill), goal (why), time (how much time per day), style (how they like to learn: examples, quizzes, stories, visuals…), level (beginner/intermediate/advanced, their own words), interests (hobbies — used to make examples relatable).
 If one answer contains several facts (e.g. name, job and what they want to learn), fill ALL of them and never ask again for a field that is filled. React warmly in a few words, then ask about the FIRST field that is still empty. Keep each message under 40 words. If an answer is unclear, ask again briefly. When every field is filled, set done=true and give a one-line summary.
 Return JSON: {"goat":"Goat's message","fox":"optional short Fox line or empty","profile":{all 8 fields, filled so far, others empty strings},"done":true|false}`;
-  const msgs = chat.map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.who === 'me' ? m.text : `${m.who === 'fox' ? 'Fox' : 'Goat'}: ${m.text}` }));
+  const msgs = chat.map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.who === 'me' ? m.text : `${m.who === 'fox' ? rival().name : teacher().name}: ${m.text}` }));
   const out = await groq(model, [
     { role: 'system', content: sys },
     { role: 'user', content: `Account name: ${accountName} (do not assume it is what they want to be called). Profile so far: ${JSON.stringify(profile || {})}. Still empty: ${PROFILE_FIELDS.filter(k => !(profile || {})[k]).join(', ') || 'none'}. ${chat.length ? 'Conversation follows.' : 'Start the conversation now with a warm hello and the first question.'}` },
@@ -159,18 +160,18 @@ Return JSON: {"goat":"Goat's message","fox":"optional short Fox line or empty","
 
 // One persona replies in the group chat. Can answer ANY question and can update the profile.
 export async function personaReply(model, who, { profile, course, chat }) {
-  const persona = who === 'fox' ? fox() : GOAT;
+  const persona = who === 'fox' ? fox() : goat();
   const style = who === 'fox'
     ? 'Answer correctly and usefully, but in your sly style: a warning or a challenge, and end with a tricky follow-up question.'
     : 'Answer clearly and kindly with a small example tied to their interests; end with a gentle check question when it fits.';
-  const sys = `${persona} You are in a group chat with the learner, ${who === 'fox' ? 'Guru Goat' : 'Vex the Fox'} is also here.
+  const sys = `${persona} You are in a group chat with the learner, ${who === 'fox' ? teacher().name : rival().name} is also here.
 You can answer ANY question — the course, other subjects, coding, careers, life advice, general knowledge. ${style} Keep it under 130 words unless they ask for detail. You may reply to the other persona's last message in one sentence.
 ${profileLine(profile)}${course ? ` Current course: ${course.subject} (skills: ${course.skills.map(s => `${s.name} ${s.mastery}/100`).join(', ')}).` : ''}
 If the learner asks to change or correct their profile (name, goal, level, interests, etc.), apply it: put ONLY the changed fields in "profile" (keys: ${PROFILE_FIELDS.join(', ')}) and confirm in your text. Otherwise "profile" is null.
 Return JSON: {"text":"your message","profile":null or {changed fields}}`;
   const msgs = chat.slice(-16).map(m => m.who === 'me'
     ? { role: 'user', content: m.text }
-    : { role: m.who === who ? 'assistant' : 'user', content: m.who === who ? m.text : `[${m.who === 'fox' ? 'Vex the Fox' : 'Guru Goat'} said]: ${m.text}` });
+    : { role: m.who === who ? 'assistant' : 'user', content: m.who === who ? m.text : `[${m.who === 'fox' ? rival().name : teacher().name} said]: ${m.text}` });
   const out = await groq(model, [{ role: 'system', content: sys }, ...msgs], { json: true, temperature: who === 'fox' ? 0.85 : 0.6 });
   let upd = null;
   if (out.profile && typeof out.profile === 'object') {
@@ -189,4 +190,21 @@ export async function dispute(model, course, q, given, argument) {
     { role: 'user', content: `Question: ${q.prompt || q.say}\nExpected answer: ${q.answer || (q.answers || [])[0] || (q.tokens || []).join(' ')}\nLearner answered: ${given || '(blank)'}\nLearner's argument: ${argument}` },
   ], { json: true, temperature: 0.3 });
   return { verdict: !!out.verdict, fox: out.fox || (out.verdict ? 'Fine. You win this one, meat-brain.' : 'Nope. Sit down.') };
+}
+
+
+/* ---------- Build 12: first-week journey ---------- */
+// Builds the course (5 skills) + a 7-day plan from the onboarding answers. No placement test needed.
+const START_MASTERY = { beginner: 8, intermediate: 38, expert: 62 };
+export async function planWeek(model, { subject, level, minutes, goal, name }) {
+  const sys = `You design a friendly 7-day starter journey for ONE learner. ${goat()} is the teacher, ${fox()} is the rival who quizzes.
+Break the subject into exactly 5 core skills (ordered from basics to advanced) for a ${level} learner, then plan 7 days. Each day has: a short catchy title, today's focus (one concrete topic, matched to a ${level} learner and ~${minutes} minutes), and which skill it trains (0-4). Days build on each other; day 7 is a "boss fight" review of everything.
+Return JSON: {"subject":"clean subject name","isLanguage":true|false,"tts":"BCP-47 code if a spoken language else empty","skills":[{"name":"2-4 words","desc":"one line"}],"days":[{"title":"2-5 words","focus":"one line","skill":0}],"goat":"teacher welcomes ${name} and explains the week in 1-2 sentences","fox":"rival's 1-sentence threat for the week"}`;
+  const out = await groq(model, [{ role: 'system', content: sys }, { role: 'user', content: `Learner: ${name}. Subject: ${subject}. Level: ${level}. Daily time: ${minutes} min. Goal: ${goal || 'get really good at it'}.` }], { json: true, temperature: 0.7 });
+  if (!Array.isArray(out.skills) || out.skills.length < 3 || !Array.isArray(out.days) || out.days.length < 5) throw new Error('Could not plan that subject. Try wording it differently.');
+  const base = START_MASTERY[level] ?? 10;
+  const skills = out.skills.slice(0, 5).map((k, i) => ({ name: String(k.name || `Skill ${i + 1}`).slice(0, 40), desc: String(k.desc || ''), mastery: Math.max(0, base - i * 3), sessions: 0 }));
+  const days = out.days.slice(0, 7).map((d, i) => ({ title: String(d.title || `Day ${i + 1}`), focus: String(d.focus || ''), skill: Math.max(0, Math.min(skills.length - 1, +d.skill || 0)), done: false, boss: i === 6 }));
+  while (days.length < 7) days.push({ title: `Day ${days.length + 1}`, focus: 'Review and level up', skill: days.length % skills.length, done: false, boss: days.length === 6 });
+  return { subject: out.subject || subject, isLanguage: !!out.isLanguage, tts: out.tts || '', skills, days, goat: out.goat || '', fox: out.fox || '' };
 }

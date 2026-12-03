@@ -1,0 +1,18 @@
+# One-click deploy on Render: New + > Blueprint > pick this repo. Then set GROQ_API_KEY in the dashboard.
+services:
+  - type: web
+    name: pluto
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid plan; on free, accounts reset on redeploy
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: pluto-data
+      mountPath: /data
+      sizeGB: 1

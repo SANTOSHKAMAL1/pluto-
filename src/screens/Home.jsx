@@ -1,5 +1,6 @@
 // Skill map for the active subject, weakest first. Train / expand to deeper skills.
 import { useState } from 'react';
+import { teacher, rival } from '../characters.js';
 import TopBar from '../components/TopBar.jsx';
 import { Mountains } from '../components/Ink.jsx';
 import { Duet } from '../components/Persona.jsx';
@@ -9,7 +10,7 @@ import Seal, { initials } from '../components/Seal.jsx';
 
 const color = m => (m < 40 ? 'var(--red)' : m < 70 ? 'var(--gold)' : 'var(--green)');
 
-export default function Home({ state, update, course, go, toast, setSession, trainWeakest }) {
+export default function Home({ state, update, course, go, toast, setSession, trainWeakest, playDay, today }) {
   const [pick, setPick] = useState(null);
   const [busy, setBusy] = useState(false);
   if (!course) return null;
@@ -53,10 +54,12 @@ export default function Home({ state, update, course, go, toast, setSession, tra
           <Seal text={initials(weakest.name)} size={58} style={{ position: 'absolute', right: 16, top: 14 }} />
         </div>
 
+        {course.plan && <Journey plan={course.plan} today={today} playDay={playDay} streak={state.streak} />}
+
         <div className="pad" style={{ display: 'grid', gap: 12, marginTop: 18 }}>
           <Duet lines={[{ who: 'fox', text: fox }, { who: 'goat', text: goat }]} size={150} loop interval={4200} />
           <button className="btn red" onClick={trainWeakest}>Train weakest · {weakest.name}</button>
-          <button className="btn ghost-btn" onClick={() => go('chat')}>Chat with Goat & Fox</button>
+          <button className="btn ghost-btn" onClick={() => go('chat')}>Ask a doubt · {teacher().short} & {rival().short}</button>
         </div>
 
         <div className="pad" style={{ display: 'grid', gap: 14, margin: '26px 0 10px' }}>
@@ -96,16 +99,49 @@ export default function Home({ state, update, course, go, toast, setSession, tra
               <div className="h2" style={{ margin: '8px 0 6px', maxWidth: 300 }}>{pick.name}</div>
               <div className="small muted" style={{ marginBottom: 16 }}>{pick.desc}</div>
               <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-                <span className="tag" style={{ color: 'var(--green)' }}>Goat teaches 3 cards</span>
-                <span className="tag" style={{ color: 'var(--red)' }}>Fox asks 5 questions</span>
+                <span className="tag" style={{ color: 'var(--green)' }}>{teacher().short} teaches 3 cards</span>
+                <span className="tag" style={{ color: 'var(--red)' }}>{rival().short} asks 5 questions</span>
                 <span className="tag" style={{ color: 'var(--gold)', display: 'inline-flex', gap: 4, alignItems: 'center' }}><Bolt size={12} />+25 XP</span>
               </div>
               <button className="btn red" onClick={() => { setSession({ mode: 'train', skills: [pick.i] }); setPick(null); }}>Train this skill</button>
-              <button className="btn ghost-btn" style={{ marginTop: 10 }} onClick={() => { setSession({ mode: 'quiz', skills: [pick.i] }); setPick(null); }}>Skip lesson — Fox quiz only <Chevron size={16} /></button>
+              <button className="btn ghost-btn" style={{ marginTop: 10 }} onClick={() => { setSession({ mode: 'quiz', skills: [pick.i] }); setPick(null); }}>Skip lesson — {rival().short} quiz only <Chevron size={16} /></button>
             </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+// Week-1 journey: 7 day-nodes on a winding path. Finished = gold, today = pulsing, future = locked.
+function Journey({ plan, today, playDay, streak }) {
+  const days = plan.days || [];
+  const done = days.filter(d => d.done).length;
+  const cur = today >= 0 ? days[today] : null;
+  return (
+    <div className="journey">
+      <div className="j-head">
+        <div><div className="eyebrow" style={{ color: 'rgba(255,255,255,.7)' }}>Week 1 journey</div>
+          <div className="h3" style={{ color: '#fff' }}>{done}/7 days cleared</div></div>
+        <div className="j-streak">🔥 {streak}</div>
+      </div>
+      <div className="j-path">
+        {days.map((d, i) => {
+          const st = d.done ? 'done' : i === today ? 'now' : 'locked';
+          return (
+            <button key={i} className={'j-node ' + st + (d.boss ? ' boss' : '')} disabled={st === 'locked'}
+              style={{ '--x': `${[0, 38, 62, 38, 0, -38, 0][i]}px` }} onClick={() => playDay(i)}
+              aria-label={`Day ${i + 1}: ${d.title}`}>
+              {d.done ? '★' : d.boss ? '👑' : st === 'locked' ? '🔒' : i + 1}
+              <span className="j-label">Day {i + 1}<br /><b>{d.title}</b></span>
+            </button>
+          );
+        })}
+      </div>
+      {cur ? (
+        <button className="btn red j-go" onClick={() => playDay(today)}>Start day {today + 1}: {cur.title} →</button>
+      ) : <div className="j-done">👑 Week 1 conquered! Keep training your skills below.</div>}
+      {cur && <div className="j-focus">Today: {cur.focus}</div>}
+    </div>
   );
 }

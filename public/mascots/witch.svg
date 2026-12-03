@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340">
+<defs>
+ <linearGradient id="wh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1a5a"/><stop offset="1" stop-color="#1a0b2e"/></linearGradient>
+ <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2c91"/><stop offset="1" stop-color="#2a0f45"/></linearGradient>
+ <linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b2a86"/><stop offset=".6" stop-color="#2c1150"/><stop offset="1" stop-color="#1b0833"/></linearGradient>
+ <radialGradient id="ws" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffe8dc"/><stop offset="1" stop-color="#f6cdb9"/></radialGradient>
+ <radialGradient id="wg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6a8"/><stop offset=".4" stop-color="#e9b8ff" stop-opacity=".8"/><stop offset="1" stop-color="#b86bff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="wi" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#d48bff"/><stop offset="1" stop-color="#5b1a8c"/></radialGradient>
+</defs>
+<ellipse cx="150" cy="330" rx="84" ry="8" fill="#000" opacity=".14"/>
+<!-- back hair -->
+<path d="M84 120c-22 60-26 130-6 170 14 12 30 2 36-8l-4-140zM216 120c22 60 26 130 6 170-14 12-30 2-36-8l4-140z" fill="url(#wh)" stroke="#120621" stroke-width="3"/>
+<!-- gown -->
+<path d="M122 206h56l40 116c-40 10-96 10-136 0z" fill="url(#wd)" stroke="#120621" stroke-width="3"/>
+<path d="M82 322c8-4 16 4 24-2s16 4 24-2 16 4 24-2 16 4 24-2 16 4 24-2 16 4 18 6" fill="none" stroke="#d9b45a" stroke-width="3"/>
+<path d="M150 210l-16 112M150 210l16 112" stroke="#8d4bbf" stroke-width="2" opacity=".6"/>
+<path d="M124 206q26 16 52 0l-4 18q-22 10-44 0z" fill="#d9b45a" stroke="#120621" stroke-width="2"/>
+<circle cx="150" cy="218" r="5" fill="#b6ff8a" stroke="#120621" stroke-width="1.5"/>
+<!-- arms -->
+<path d="M124 214c-20 10-32 34-30 50" fill="none" stroke="#2a0f45" stroke-width="16" stroke-linecap="round"/>
+<circle cx="94" cy="266" r="9" fill="url(#ws)" stroke="#120621" stroke-width="2.5"/>
+<path d="M176 214c22 6 36 -6 48 -26" fill="none" stroke="#2a0f45" stroke-width="16" stroke-linecap="round"/>
+<circle cx="226" cy="186" r="9" fill="url(#ws)" stroke="#120621" stroke-width="2.5"/>
+<!-- wand -->
+<path d="M226 186l26-60" stroke="#1a0b2e" stroke-width="5" stroke-linecap="round"/>
+<circle cx="254" cy="122" r="30" fill="url(#wg)"/>
+<path d="M254 106l4 11 12 1-9 7 3 12-10-7-10 7 3-12-9-7 12-1z" fill="#fff6a8" stroke="#c9962b" stroke-width="1.5"/>
+<g fill="#e9b8ff"><circle cx="276" cy="96" r="3"/><circle cx="232" cy="92" r="2"/><circle cx="280" cy="140" r="2.5"/><path d="M240 150l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+<!-- neck + face -->
+<rect x="140" y="186" width="20" height="24" fill="url(#ws)" stroke="#120621" stroke-width="2"/>
+<path d="M150 84c42 0 64 30 62 64-2 36-28 58-62 58s-60-22-62-58c-2-34 20-64 62-64z" fill="url(#ws)" stroke="#120621" stroke-width="3"/>
+<!-- front hair -->
+<path d="M88 136c-2-42 26-64 62-64s66 22 62 64c-14-22-36-30-50-48-6 22-30 34-52 36-8 2-16 6-22 12z" fill="url(#wh)" stroke="#120621" stroke-width="3"/>
+<!-- eyes: big almond, long lashes, violet -->
+<g>
+ <ellipse cx="122" cy="146" rx="17" ry="14" fill="#fff" stroke="#120621" stroke-width="2"/>
+ <circle cx="123" cy="148" r="11" fill="url(#wi)"/><circle cx="123" cy="149" r="5" fill="#1a0b2e"/>
+ <circle cx="127" cy="143" r="3.6" fill="#fff"/><circle cx="119" cy="153" r="1.6" fill="#fff"/>
+ <path d="M103 142q19-16 38-2" fill="none" stroke="#120621" stroke-width="4.5" stroke-linecap="round"/>
+ <path d="M104 141l-8-3M106 137l-6-6M110 134l-3-7" stroke="#120621" stroke-width="2.4" stroke-linecap="round"/>
+ <ellipse cx="178" cy="146" rx="17" ry="14" fill="#fff" stroke="#120621" stroke-width="2"/>
+ <circle cx="177" cy="148" r="11" fill="url(#wi)"/><circle cx="177" cy="149" r="5" fill="#1a0b2e"/>
+ <circle cx="181" cy="143" r="3.6" fill="#fff"/><circle cx="173" cy="153" r="1.6" fill="#fff"/>
+ <path d="M197 142q-19-16-38-2" fill="none" stroke="#120621" stroke-width="4.5" stroke-linecap="round"/>
+ <path d="M196 141l8-3M194 137l6-6M190 134l3-7" stroke="#120621" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M108 122q14-7 28 0M164 122q14-7 28 0" fill="none" stroke="#2a0f45" stroke-width="3" stroke-linecap="round"/>
+ <path d="M106 140q16-12 34-1M160 139q18-11 34 1" fill="none" stroke="#b06ad8" stroke-width="2" opacity=".6"/>
+</g>
+<!-- blush, nose, lips (sly smile) -->
+<ellipse cx="108" cy="170" rx="11" ry="5.5" fill="#ff8fb0" opacity=".5"/><ellipse cx="192" cy="170" rx="11" ry="5.5" fill="#ff8fb0" opacity=".5"/>
+<path d="M149 160q-2 6 3 7" fill="none" stroke="#d49b86" stroke-width="2" stroke-linecap="round"/>
+<path d="M137 180q7-4 13-1q6-3 13 0q-2 9-13 10q-11-1-13-9z" fill="#c2185b" stroke="#7a0f3a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M138 181q12 3 25-1" fill="none" stroke="#7a0f3a" stroke-width="1.2"/>
+<path d="M163 180q4-1 6-5" fill="none" stroke="#7a0f3a" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="145" cy="184" rx="4" ry="1.5" fill="#ff9cc2" opacity=".8"/>
+<!-- beauty mark -->
+<circle cx="170" cy="186" r="1.8" fill="#3b1a5a"/>
+<!-- hat -->
+<ellipse cx="150" cy="86" rx="96" ry="18" fill="url(#wa)" stroke="#120621" stroke-width="3"/>
+<path d="M98 84c18-30 30-56 46-74 10-10 30-6 40 4 6 6 2 14-6 12-12-4-16 6-14 18l8 40z" fill="url(#wa)" stroke="#120621" stroke-width="3"/>
+<path d="M102 76q48 12 92 0l-2 12q-44 10-88 0z" fill="#8d4bbf" stroke="#120621" stroke-width="2"/>
+<path d="M160 70a10 10 0 1 0 6 18a8 8 0 1 1-6-18z" fill="#ffd75e" stroke="#c9962b" stroke-width="1.5"/>
+<g fill="#ffd75e"><circle cx="128" cy="44" r="2"/><circle cx="150" cy="28" r="1.6"/></g>
+</svg>

@@ -12,10 +12,24 @@ export async function handleGroq(body, env) {
   if (!Array.isArray(payload.messages) || payload.messages.length > 60) {
     return { status: 400, json: { error: { message: 'messages missing or too long' } } };
   }
+  let out = await call(payload, key);
+  // the chosen model was retired or never existed -> retry once with the server default
+  const fallback = env.GROQ_MODEL || 'openai/gpt-oss-120b';
+  const msg = out.json?.error?.code || out.json?.error?.message || '';
+  if ((out.status === 404 || out.status === 400) && /model/i.test(msg) && payload.model !== fallback) {
+    const retry = { ...payload, model: fallback };
+    if (!/gpt-oss/.test(fallback)) delete retry.reasoning_effort;
+    out = await call(retry, key);
+  }
+  return out;
+}
+
+async function call(payload, key) {
   const r = await fetch(GROQ_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(60000),
   });
   const text = await r.text();
   let json;

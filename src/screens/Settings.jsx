@@ -1,9 +1,11 @@
 import { Chevron } from '../components/Icons.jsx';
+import { GOOD, EVIL, isUnlocked, speakAs } from '../characters.js';
+import InstallApp from '../components/InstallApp.jsx';
 
 const MODELS = [
-  ['qwen/qwen3.8-27b', 'Qwen 3.8 27B (default)'],
-  ['openai/gpt-oss-120b', 'GPT-OSS 120B (best)'],
+  ['openai/gpt-oss-120b', 'GPT-OSS 120B (default · best)'],
   ['openai/gpt-oss-20b', 'GPT-OSS 20B (fast)'],
+  ['qwen/qwen3.8-27b', 'Qwen 3.8 27B'],
 ];
 
 export default function Settings({ user, state, update, course, go, toast, logout }) {
@@ -23,6 +25,8 @@ export default function Settings({ user, state, update, course, go, toast, logou
         <button className="link" onClick={() => go('profile')}>Done</button>
       </div>
       <div className="scroll pad">
+        <h2 className="eyebrow" style={{ margin: '22px 0 10px', color: 'var(--ink)' }}>App</h2>
+        <InstallApp toast={toast} />
         <h2 className="eyebrow" style={{ margin: '22px 0 0', color: 'var(--ink)' }}>Learning</h2>
         <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => go('courses')}>
           <span style={{ flex: 1 }}>Subject: <b>{course?.subject || '—'}</b><span className="small muted" style={{ display: 'block' }}>Switch or add a subject (new subjects start with the 5-question test)</span></span>
@@ -35,10 +39,34 @@ export default function Settings({ user, state, update, course, go, toast, logou
             <button className={!state.sound ? 'on' : ''} onClick={() => update({ sound: false })}>OFF</button>
           </div>
         </div>
+        <div className="field" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <span style={{ flex: 1 }}>Character voices</span>
+          <div className="seg" style={{ width: 120 }}>
+            <button className={state.voice !== false ? 'on' : ''} onClick={() => update({ voice: true })}>ON</button>
+            <button className={state.voice === false ? 'on' : ''} onClick={() => update({ voice: false })}>OFF</button>
+          </div>
+        </div>
+        {[['Your hero (teacher)', GOOD, 'teacher', 'goat'], ['Your villain (rival)', EVIL, 'rival', 'fox']].map(([label, list, key, def]) => (
+          <div className="field" key={key}>
+            <span className="small muted">{label}</span>
+            <div className="cast-row">
+              {list.map(c => {
+                const open = isUnlocked(c, state);
+                const on = (state[key] || def) === c.id;
+                return (
+                  <button key={c.id} disabled={!open} className={'cast-pick' + (on ? ' on' : '')} style={{ '--c': c.color }}
+                    onClick={() => { update({ [key]: c.id }); speakAs(c.id, c.hello(state.profile?.name || user.name), { force: true }); }}>
+                    <img src={c.img} alt="" /><span>{open ? c.short : '🔒 Day ' + c.unlockDay}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
         <div className="field">
-          <span className="small muted">Fox attitude</span>
+          <span className="small muted">Villain attitude</span>
           <div className="seg">
-            <button className={state.foxMode !== 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'savage' })}>SAVAGE · SWEARS</button>
+            <button className={state.foxMode !== 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'savage' })}>SAVAGE</button>
             <button className={state.foxMode === 'playful' ? 'on' : ''} onClick={() => update({ foxMode: 'playful' })}>PLAYFUL</button>
           </div>
         </div>
@@ -62,7 +90,7 @@ export default function Settings({ user, state, update, course, go, toast, logou
           <button className="btn red" onClick={logout}>Log out</button>
         </div>
         <div className="eyebrow" style={{ display: 'flex', gap: 16, justifyContent: 'center', padding: '10px 0 30px' }}>
-          <span>Terms</span><span>Privacy</span><span>Build 10</span>
+          <span>Terms</span><span>Privacy</span><span>Build 13</span>
         </div>
       </div>
     </>

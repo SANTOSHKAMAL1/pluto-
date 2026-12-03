@@ -1,4 +1,5 @@
 import { BADGES } from '../data.js';
+import { teacher, rival } from '../characters.js';
 import { Gear, Flame, Bolt, Trophy, Gem, Chevron } from '../components/Icons.jsx';
 import { Mountains } from '../components/Ink.jsx';
 import Seal, { initials } from '../components/Seal.jsx';
@@ -16,7 +17,7 @@ export default function Profile({ user, state, update, course, go }) {
     [<Trophy size={22} style={{ color: 'var(--ink)' }} />, sessions, 'Sessions'],
     [<Gem size={22} />, course ? levelName(avgOf(course)) : '—', 'Current level'],
   ];
-  const editInChat = () => { update({ chatDraft: '@Goat please update my profile: ' }); go('chat'); };
+  const editInChat = () => { update({ chatDraft: `@${teacher().short} please update my profile: ` }); go('chat'); };
 
   return (
     <div className="scroll">
@@ -35,11 +36,11 @@ export default function Profile({ user, state, update, course, go }) {
             <div className="eyebrow" style={{ flex: 1, color: 'var(--ink)' }}>About me</div>
             <button className="link" onClick={editInChat}>Edit in chat</button>
           </div>
-          {PROFILE_FIELDS.filter(k => p[k]).length === 0 && <div className="small muted" style={{ marginTop: 8 }}>No profile yet — tell Goat about yourself in Chat.</div>}
+          {PROFILE_FIELDS.filter(k => p[k]).length === 0 && <div className="small muted" style={{ marginTop: 8 }}>No profile yet — tell {teacher().short} about yourself in Chat.</div>}
           {PROFILE_FIELDS.filter(k => p[k]).map(k => (
             <div key={k} className="row" style={{ padding: '8px 0' }}><span className="small muted" style={{ width: 110 }}>{FIELD_LABEL[k]}</span><b style={{ flex: 1 }}>{p[k]}</b></div>
           ))}
-          <div className="small muted" style={{ marginTop: 6 }}>Your profile changes only through chat — e.g. “@Goat change my level to intermediate”.</div>
+          <div className="small muted" style={{ marginTop: 6 }}>Your profile changes only through chat — e.g. “@{teacher().short} change my level to intermediate”.</div>
         </div>
 
         <h2 className="eyebrow" style={{ margin: '24px 0 12px', color: 'var(--ink)' }}>Overview</h2>
